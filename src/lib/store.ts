@@ -52,18 +52,29 @@ export async function getLibrary(slug: string): Promise<GuideRecord | null> {
   }
 }
 
+// A run saves progress after every step; if nothing has moved for this long, the server
+// restarted mid-run (e.g. a deploy) and the run will never finish on its own.
+const STALE_MS = 7 * 60 * 1000;
+
 export async function getRun(slug: string): Promise<GuideRecord | null> {
+  let rec: GuideRecord | null = null;
   const p = db();
   if (p) {
     await ready;
     const r = await p.query("select record from runs where slug = $1", [slug]);
-    return r.rows[0]?.record ?? null;
+    rec = r.rows[0]?.record ?? null;
+  } else {
+    try {
+      rec = JSON.parse(await fs.readFile(path.join(LOCAL_DIR, `${slug}.json`), "utf8"));
+    } catch {
+      rec = null;
+    }
   }
-  try {
-    return JSON.parse(await fs.readFile(path.join(LOCAL_DIR, `${slug}.json`), "utf8"));
-  } catch {
-    return null;
+  if (rec?.status === "running" && Date.now() - Date.parse(rec.updatedAt) > STALE_MS) {
+    rec.status = "failed";
+    rec.error = "This run was interrupted (the server restarted). Press Try again.";
   }
+  return rec;
 }
 
 export async function saveRun(rec: GuideRecord): Promise<void> {
