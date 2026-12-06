@@ -26,13 +26,14 @@ export function Track({ t, difficulty, large = false }: { t: Timeline; difficult
           style={{ left: `${b ?? a}%`, right: 0, borderColor: "var(--stop)", opacity: 0.5 }}
         />
       )}
-      <span className={`absolute top-1/2 ${large ? "size-3.5" : "size-2.5"} -translate-x-1/2 -translate-y-1/2 rounded-full`} style={{ left: `${a}%`, background: "var(--ink)" }} />
       {b != null && (
         <span
           className={`absolute top-1/2 ${large ? "size-4 border-[3px]" : "size-3 border-2"} -translate-x-1/2 -translate-y-1/2 rounded-full bg-[var(--paper)]`}
           style={{ left: `${b}%`, borderColor: tone }}
         />
       )}
+      {/* Drawn after the ring so it stays visible when working and live happen at the same time. */}
+      <span className={`absolute top-1/2 ${large ? "size-2.5" : "size-1.5"} -translate-x-1/2 -translate-y-1/2 rounded-full`} style={{ left: `${a}%`, background: "var(--ink)" }} />
       {t.mayNever && <span className="absolute right-0 top-1/2 -translate-y-1/2 pl-1 text-xs font-semibold" style={{ color: "var(--stop)" }}>?</span>}
     </div>
   );

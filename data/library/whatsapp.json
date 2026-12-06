@@ -42,7 +42,7 @@
   ],
   "guide": {
     "app": {
-      "name": "WhatsApp Business Cloud API",
+      "name": "WhatsApp",
       "website": "https://developers.facebook.com",
       "developerPortal": "https://developers.facebook.com",
       "authType": "oauth2_and_api_key",

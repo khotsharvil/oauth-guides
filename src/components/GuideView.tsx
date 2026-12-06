@@ -46,7 +46,7 @@ export function GuideView({ initial }: { initial: GuideRecord }) {
           <Track t={timeline(g)} difficulty={g.verdict.difficulty} large />
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-[var(--muted)]">
             <span className="flex items-center gap-1.5">
-              <span className="size-2.5 rounded-full bg-[var(--ink)]" /> Working for you and test users
+              <span className="size-2 rounded-full bg-[var(--ink)]" /> Working for you and test users
             </span>
             <span className="flex items-center gap-1.5">
               <span className="size-3 rounded-full border-2 border-[var(--go)]" /> Live for real users
@@ -71,7 +71,7 @@ export function GuideView({ initial }: { initial: GuideRecord }) {
             ))}
           <span>
             {rec.origin === "library" ? "Checked by hand" : "Generated live"}
-            {rec.writerModel ? ` · ${rec.writerModel.split(":")[1]}` : ""}{rec.stats?.usd ? ` · $${rec.stats.usd.toFixed(2)}` : ""}{rec.stats?.ms ? ` · ${Math.round(rec.stats.ms / 1000)}s` : ""} · {rec.updatedAt.slice(0, 10)}
+            {rec.writerModel ? ` · ${rec.writerModel.split(":")[1]}` : ""}{rec.origin === "live" && rec.stats?.usd ? ` · $${rec.stats.usd.toFixed(2)}` : ""}{rec.origin === "live" && rec.stats?.ms ? ` · ${Math.round(rec.stats.ms / 1000)}s` : ""} · {rec.updatedAt.slice(0, 10)}
           </span>
           <span className="flex-1" />
           <button
