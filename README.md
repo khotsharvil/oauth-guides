@@ -42,7 +42,7 @@ And instructions go stale. During the GitHub walk, the live form said **"Redirec
   6 PUBLISH      saved to Postgres → /guide/<slug>, shareable while it's still running
 ```
 
-Typical run: **~1 minute, 15-25 claims, 85-100% of quotes confirmed** (see rehearsal below).
+Typical run with Claude Sonnet 5.5: **30-60s, ~$0.10, 19-25 claims, 95% of quotes confirmed**. The rehearsal below ran before Claude was added, on the free Gemini fallback.
 
 ## Key decisions
 
@@ -51,7 +51,8 @@ Typical run: **~1 minute, 15-25 claims, 85-100% of quotes confirmed** (see rehea
 - **Honest about labels.** Docs lag dashboards (GitHub's own docs and Composio's still say "Authorization callback URL"; the live form says "Redirect URIs"). An agent that reads docs can't see logged-in screens, so every step says whether its labels were **walked** or come **from docs**, and when sources name the same field differently the guide shows a **"check your screen"** warning (each name verified by code on a fetched page).
 - **No browser agent in the live path.** Browserbase was planned and dropped: for an unknown app there's no account, sign-ups hit CAPTCHAs and SMS checks, and a 2-minute fragile step is the wrong thing to put in front of a reviewer. A cheap HTTP probe catches the gates instead, and human walks give the library its click-paths. Logged-in browser walks belong in an offline batch job (below).
 - **Composio-aware.** The agent reads Composio's per-toolkit page (managed OAuth available? exact redirect URI?) and says when you don't need your own OAuth app at all.
-- **Free to run, on purpose.** Two free model providers (Mistral first when configured, then a chain of Gemini Flash models) plus Tavily's free search. Free tiers are small (Gemini 3.5 Flash allows 20 requests/day), so the code walks a model chain, retries busy models once, and shows an honest "models are rate-limited" message instead of a broken page. The guide shows which model wrote it.
+- **Cheap, with a free safety net.** Claude Sonnet 5.5 writes the guide (about **$0.08-0.15 and 30-60s per guide**, measured on Trello and Shopify). If Claude is unavailable or out of credits, the agent falls back through free Gemini Flash models (slower, ~2 min, and they misquote more; the verifier catches it). Search is Tavily's free tier. Every guide shows which model wrote it, what it cost and how long it took.
+- **Why not strict structured output for the guide?** The full guide schema is too large for Claude's constrained-decoding grammar (the API returns "compiled grammar is too large"). So the schema goes in the prompt, our own Zod check validates the JSON, and Claude gets one repair turn with the exact validation error. Small schemas (the identify step) still use strict structured output.
 - **Runs on a server, not a serverless function.** Railway (Next.js + Postgres): a run keeps going if the tab closes; the page polls progress. Library guides are committed JSON, so they work even if the database or models are down.
 
 ## Verification log (sample QA)
@@ -101,7 +102,7 @@ What hand-checking 5 apps found:
 ## Limitations
 
 - **Live guides are sourced, never tested.** Only the library has hand-walked click-paths; live step labels come from docs and say so.
-- **Free tiers.** If several people run new guides on the same day, the best model's quota runs out and weaker fallbacks misquote more (the verifier marks those Uncertain). A paid key removes this; the code doesn't change.
+- **Fallback quality.** When the free Gemini fallback writes a guide, it follows the "cheapest path first" rule less reliably: one fallback-written Jira guide treated an optional Marketplace listing as required review, the same mistake the agent made on Slack before the fix.
 - **The verifier checks quotes, not truth.** A correct quote from a wrong or outdated page still passes.
 - **Community timelines are anecdotal** and labelled that way.
 - **Gmail, WhatsApp and LinkedIn library guides were sourced, not walked** (no verified Google Cloud, Meta business or LinkedIn company setup was available).
@@ -120,7 +121,7 @@ What hand-checking 5 apps found:
 ```bash
 git clone https://github.com/khotsharvil/oauth-guides && cd oauth-guides
 npm install
-cp .env.example .env.local   # add GEMINI_API_KEY (aistudio.google.com) and TAVILY_API_KEY (tavily.com); MISTRAL_API_KEY optional
+cp .env.example .env.local   # add ANTHROPIC_API_KEY, TAVILY_API_KEY (tavily.com) and GEMINI_API_KEY (aistudio.google.com, free fallback)
 npm run dev                  # http://localhost:3000; without DATABASE_URL runs are saved to .data/
 npx tsx --env-file=.env.local scripts/run.mts "Calendly"   # run the agent from the terminal
 ```
