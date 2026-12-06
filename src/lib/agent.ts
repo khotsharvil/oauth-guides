@@ -6,9 +6,9 @@ import { getRun, saveRun } from "./store";
 import { verifyGuide } from "./verify";
 import { extract, hostOf, rootDomain, search, type SearchHit } from "./web";
 
-const MAX_OFFICIAL = 6;
+const MAX_OFFICIAL = 5;
 const MAX_COMMUNITY = 3;
-const SOURCE_CHARS = 14_000;
+const SOURCE_CHARS = 9_000;
 
 const Identity = z.object({
   found: z.boolean().describe("false if no real product with an API can be identified"),
@@ -182,9 +182,11 @@ export async function runAgent(slug: string, input: string): Promise<void> {
     rec.error =
       e instanceof QuotaError
         ? "The free AI models behind the live agent are overloaded or rate-limited right now (this demo runs on free tiers). Try again in a minute, or open a library guide."
-        : /fetch failed|ENOTFOUND|ECONNRESET|timed? ?out/i.test(msg)
-          ? "Couldn't reach the search or model service (network error). Try again in a minute."
-          : msg;
+        : /abort|timeout|timed out/i.test(msg)
+          ? "The free model took too long to write this guide. Press Try again; it usually works on the next run."
+          : /fetch failed|ENOTFOUND|ECONNRESET/i.test(msg)
+            ? "Couldn't reach the search or model service (network error). Try again in a minute."
+            : msg;
   }
   rec.stats = { ms: Date.now() - ctx.t0, searches: ctx.searches, pages: ctx.pages, modelCalls: ctx.modelCalls };
   await saveRun(rec);

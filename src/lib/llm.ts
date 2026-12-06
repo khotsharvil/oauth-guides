@@ -47,7 +47,7 @@ async function callGemini(model: string, prompt: string, schema: unknown, temper
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: { temperature, responseMimeType: "application/json", responseJsonSchema: cleanSchema(schema) },
     }),
-    signal: AbortSignal.timeout(90_000),
+    signal: AbortSignal.timeout(150_000),
   });
   const body = await res.json();
   if (!res.ok) throw classify("gemini", model, res.status, body?.error?.message ?? "error");
@@ -67,7 +67,7 @@ async function callMistral(model: string, prompt: string, schema: unknown, tempe
       messages: [{ role: "user", content: prompt }],
       response_format: { type: "json_schema", json_schema: { name: "output", strict: false, schema } },
     }),
-    signal: AbortSignal.timeout(90_000),
+    signal: AbortSignal.timeout(150_000),
   });
   const body = await res.json();
   if (!res.ok) throw classify("mistral", model, res.status, body?.message ?? body?.error?.message ?? "error");
@@ -91,7 +91,7 @@ export async function generateJson<T>(
   const jsonSchema = z.toJSONSchema(schema);
   const blocked = new Set<string>(); // providers that said "no quota/subscription" this run
   let lastErr: unknown = new Error("No model provider is configured");
-  const deadline = Date.now() + 200_000;
+  const deadline = Date.now() + 300_000;
   for (const id of models) {
     const [provider, model] = id.split(":") as [keyof typeof PROVIDERS, string];
     const p = PROVIDERS[provider];
