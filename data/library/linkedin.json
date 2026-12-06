@@ -1,0 +1,462 @@
+{
+  "slug": "linkedin",
+  "input": "LinkedIn",
+  "status": "done",
+  "origin": "library",
+  "events": [
+    {
+      "at": "2026-12-06T09:43:09.225Z",
+      "step": "identify",
+      "message": "Looking up \"LinkedIn\""
+    },
+    {
+      "at": "2026-12-06T09:43:11.323Z",
+      "step": "identify",
+      "message": "LinkedIn · auth looks like oauth2 · portal https://developer.linkedin.com"
+    },
+    {
+      "at": "2026-12-06T09:43:11.725Z",
+      "step": "research",
+      "message": "Reading 2 official pages, 3 community threads, and Composio's toolkit page"
+    },
+    {
+      "at": "2026-12-06T09:43:12.672Z",
+      "step": "probe",
+      "message": "Portal reachable · mentions: marketplace / app directory listing, privacy policy required"
+    },
+    {
+      "at": "2026-12-06T09:43:12.673Z",
+      "step": "write",
+      "message": "Writing the guide from 7 sources"
+    },
+    {
+      "at": "2026-12-06T09:43:19.185Z",
+      "step": "verify",
+      "message": "Checked 16 claims against the pages: 14 confirmed, 2 marked uncertain"
+    }
+  ],
+  "guide": {
+    "app": {
+      "name": "LinkedIn",
+      "website": "https://www.linkedin.com/",
+      "developerPortal": "https://developer.linkedin.com/",
+      "authType": "oauth2",
+      "interpretation": null
+    },
+    "verdict": {
+      "difficulty": "gated",
+      "oneLiner": "Sign-in and posting as the user are self-serve and work within minutes. Anything more (company pages, richer profile data, messaging, ads, analytics) is a partner program you apply for, and approval isn't guaranteed.",
+      "topBlocker": "Partner programs: you apply and wait (community reports say weeks to months), with no guarantee. Check whether Open Permissions cover your agent before building.",
+      "claimIds": [
+        "s1",
+        "s2",
+        "s5",
+        "c13"
+      ]
+    },
+    "needOwnApp": {
+      "text": "Use your own LinkedIn app for production, to avoid the shared app's rate limits and to show your own app name and logo on the consent screen.",
+      "claimIds": [
+        "c4"
+      ]
+    },
+    "permissions": [
+      {
+        "agentDoes": "Sign the user in",
+        "scopes": [
+          "openid",
+          "profile",
+          "email"
+        ],
+        "impact": "Open Permission: self-serve, no review.",
+        "claimIds": [
+          "s1",
+          "s4"
+        ]
+      },
+      {
+        "agentDoes": "Post, comment and like as the user",
+        "scopes": [
+          "w_member_social"
+        ],
+        "impact": "Open Permission (Share on LinkedIn): self-serve, no review.",
+        "claimIds": [
+          "s5"
+        ]
+      },
+      {
+        "agentDoes": "Manage company pages, read richer profile data, messaging, ads or analytics",
+        "scopes": [
+          "partner-only scopes"
+        ],
+        "impact": "Needs a partner program application; may be refused or never answered.",
+        "claimIds": [
+          "s2",
+          "c13",
+          "c14"
+        ]
+      }
+    ],
+    "testStage": {
+      "yourWork": "10-15 minutes",
+      "waiting": "none",
+      "steps": [
+        {
+          "title": "Create app",
+          "detail": "Go to LinkedIn Developers and click Create app.",
+          "who": "you",
+          "link": "https://developer.linkedin.com/",
+          "claimIds": [
+            "c9"
+          ]
+        },
+        {
+          "title": "Fill app details",
+          "detail": "Enter the app name, your company's LinkedIn page URL, and the logo users see when they authorize. Agree to the legal terms and click Create app.",
+          "who": "you",
+          "link": null,
+          "claimIds": [
+            "c10"
+          ]
+        },
+        {
+          "title": "Copy credentials",
+          "detail": "Open the app's Auth tab. Under Application credentials, copy the Client ID and Client Secret.",
+          "who": "you",
+          "link": null,
+          "claimIds": [
+            "c11"
+          ]
+        },
+        {
+          "title": "Add redirect URI",
+          "detail": "In the same tab, under OAuth 2.0 settings, add the authorized redirect URL https://backend.composio.dev/api/v1/auth-apps/add. It must exactly match the oauth_redirect_uri field in your Composio auth config.",
+          "who": "agent",
+          "link": "https://backend.composio.dev/api/v1/auth-apps/add",
+          "claimIds": [
+            "c12"
+          ]
+        },
+        {
+          "title": "Add the self-serve products",
+          "detail": "On the app's Products tab, add 'Sign In with LinkedIn using OpenID Connect' and/or 'Share on LinkedIn'. They're available immediately (labels from LinkedIn's docs; not walked).",
+          "who": "you",
+          "link": "https://www.linkedin.com/developers/apps",
+          "claimIds": [
+            "s3",
+            "s4",
+            "s5"
+          ]
+        }
+      ],
+      "requirements": [
+        "A LinkedIn company page to associate the app with (required at app creation)"
+      ]
+    },
+    "goLive": {
+      "yourWork": "none for Open Permissions; an application form for partner programs",
+      "waiting": "none for Open Permissions; partner review weeks to months, may be refused (community reports)",
+      "steps": [
+        {
+          "title": "Ship with Open Permissions",
+          "detail": "Sign-in and posting work for any LinkedIn member as soon as the products are added; there's no separate go-live review.",
+          "who": "agent",
+          "link": null,
+          "claimIds": [
+            "s1"
+          ]
+        },
+        {
+          "title": "Only if you need more: apply to a partner program",
+          "detail": "Apply from the developer portal. Community reports describe initial review in 2-4 weeks and decisions taking up to 12 weeks, and many applications go unanswered. Build your agent so it degrades gracefully without these scopes.",
+          "who": "you",
+          "link": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+          "claimIds": [
+            "s2",
+            "c13",
+            "c14"
+          ]
+        }
+      ],
+      "requirements": [
+        "For partner programs: a concrete use case LinkedIn accepts; approval isn't guaranteed"
+      ]
+    },
+    "whenItBreaks": [
+      {
+        "symptom": "redirect_uri mismatch",
+        "meaning": "The redirect URI configured in your OAuth app does not match the URI sent in the request or the Composio config.",
+        "fix": "Ensure the authorized redirect URL exactly matches the oauth_redirect_uri in your Composio auth config.",
+        "claimIds": [
+          "c12",
+          "c15"
+        ]
+      },
+      {
+        "symptom": "429 rate limit errors",
+        "meaning": "The default OAuth app is shared across users and has strict rate limits.",
+        "fix": "Use your own OAuth app for production to avoid shared quotas.",
+        "claimIds": [
+          "c4",
+          "c16"
+        ]
+      }
+    ],
+    "roundTrip": [
+      "Connect",
+      "Allow",
+      "correct page",
+      "one real API call"
+    ],
+    "claims": [
+      {
+        "id": "s1",
+        "text": "Open Permissions are self-serve for every developer; nothing else is.",
+        "label": "sourced",
+        "sourceId": "S20",
+        "quote": "Open Permissions are the only permissions that are available to all developers without special approval.",
+        "note": null
+      },
+      {
+        "id": "s2",
+        "text": "Most other permissions and partner programs need explicit approval from LinkedIn.",
+        "label": "sourced",
+        "sourceId": "S20",
+        "quote": "Most permissions and partner programs require explicit approval from LinkedIn.",
+        "note": null
+      },
+      {
+        "id": "s3",
+        "text": "Open Permissions are added yourself from the Products tab after creating the app.",
+        "label": "sourced",
+        "sourceId": "S20",
+        "quote": "may be added via self-service through the LinkedIn Developer Portal, under the Products tab on your application page.",
+        "note": null
+      },
+      {
+        "id": "s4",
+        "text": "Sign In with LinkedIn (OpenID Connect) gives the member's name, headline, photo and email.",
+        "label": "sourced",
+        "sourceId": "S20",
+        "quote": "Retrieve authenticated member's name, headline, and photo.",
+        "note": null
+      },
+      {
+        "id": "s5",
+        "text": "Share on LinkedIn (w_member_social) lets your agent post, comment and like as the member.",
+        "label": "sourced",
+        "sourceId": "S20",
+        "quote": "Post, comment and like posts on behalf of an authenticated member.",
+        "note": null
+      },
+      {
+        "id": "c1",
+        "text": "LinkedIn API is gated and requires partner approval before you can request LinkedIn data programmatically.",
+        "label": "uncertain",
+        "sourceId": "S3",
+        "quote": "LinkedIn API is gated. You need partner approval before you can request LinkedIn data programmatically",
+        "note": "Hand check: contradicted by LinkedIn's docs, which list Open Permissions available to all developers without approval (s1)."
+      },
+      {
+        "id": "c2",
+        "text": "Developers must apply to a partner program and wait for review before they can use any LinkedIn API endpoints.",
+        "label": "uncertain",
+        "sourceId": "S3",
+        "quote": "developers must apply to a partner program and wait for review before they can use any LinkedIn API endpoints.",
+        "note": "Hand check: contradicted by LinkedIn's docs, which list Open Permissions available to all developers without approval (s1)."
+      },
+      {
+        "id": "c3",
+        "text": "Getting approved can take weeks or months.",
+        "label": "community",
+        "sourceId": "S3",
+        "quote": "Getting approved can take weeks or months, so choose the category that best fits your business and apply accordingly."
+      },
+      {
+        "id": "c4",
+        "text": "Use your own LinkedIn app for production, to avoid the shared app's rate limits and to show your own app name and logo on the consent screen.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "Use your own LinkedIn app for production, to avoid the shared app's rate limits and to show your own app name and logo on the consent screen."
+      },
+      {
+        "id": "c5",
+        "text": "Basic profile information scope is r_profile_basicinfo.",
+        "label": "sourced",
+        "sourceId": "S2",
+        "quote": "r_profile_basicinfo Basic profile information (name, email, profile URL, picture)"
+      },
+      {
+        "id": "c6",
+        "text": "Basic profile information is available across all tiers.",
+        "label": "uncertain",
+        "sourceId": "S2",
+        "quote": "All tiers",
+        "note": "Verifier: quote too short to check"
+      },
+      {
+        "id": "c7",
+        "text": "Share on LinkedIn scope is w_member_social.",
+        "label": "community",
+        "sourceId": "S4",
+        "quote": "Share on LinkedIn w_member_social Post, comment and react on behalf of the authenticated member"
+      },
+      {
+        "id": "c8",
+        "text": "Sign In with LinkedIn using OpenID Connect and Share on LinkedIn are self-serve permissions.",
+        "label": "uncertain",
+        "sourceId": "S4",
+        "quote": "Only three permissions are self-serve: profile and email from Sign In with LinkedIn, and w_member_social from Share on LinkedIn.",
+        "note": "Verifier: quote not found on https://www.getphyllo.com/post/how-much-does-the-linkedin-api-cost-iv"
+      },
+      {
+        "id": "c9",
+        "text": "Go to LinkedIn Developers and click Create app.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "Go to LinkedIn Developers and click Create app."
+      },
+      {
+        "id": "c10",
+        "text": "Enter the app name, your company's LinkedIn page URL, and the logo users see when they authorize. Agree to the legal terms and click Create app.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "Enter the app name, your company's LinkedIn page URL, and the logo users see when they authorize. Agree to the legal terms and click Create app."
+      },
+      {
+        "id": "c11",
+        "text": "Open the app's Auth tab. Under Application credentials, copy the Client ID and Client Secret.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "Open the app's Auth tab. Under Application credentials, copy the Client ID and Client Secret."
+      },
+      {
+        "id": "c12",
+        "text": "In the same tab, under OAuth 2.0 settings, add the authorized redirect URL https://backend.composio.dev/api/v1/auth-apps/add. It must exactly match the oauth_redirect_uri field in your Composio auth config.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "In the same tab, under OAuth 2.0 settings, add the authorized redirect URL https://backend.composio.dev/api/v1/auth-apps/add. It must exactly match the oauth_redirect_uri field in your Composio auth config."
+      },
+      {
+        "id": "c13",
+        "text": "Initial review for partner applications takes two to four weeks.",
+        "label": "community",
+        "sourceId": "S3",
+        "quote": "Initial review: 2–4 weeks"
+      },
+      {
+        "id": "c14",
+        "text": "Final approval or rejection takes four to twelve weeks total.",
+        "label": "community",
+        "sourceId": "S3",
+        "quote": "Final approval (or rejection): 4–12 weeks total"
+      },
+      {
+        "id": "c15",
+        "text": "Redirect URI mismatch dominates support threads precisely because of that stripping rule.",
+        "label": "community",
+        "sourceId": "S4",
+        "quote": "Redirect URI mismatch dominates support threads precisely because of that stripping rule."
+      },
+      {
+        "id": "c16",
+        "text": "The default OAuth app is shared across users and has strict rate limits. Use your own OAuth app for production to avoid shared quotas.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "The default OAuth app is shared across users and has strict rate limits. Use your own OAuth app for production to avoid shared quotas."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/verified-on-linkedin/guides/quickstart",
+      "title": "Quickstart on Development Tier - LinkedIn | Microsoft Learn",
+      "kind": "official",
+      "fetchedAt": "2026-12-06T09:43:12.250Z"
+    },
+    {
+      "id": "S2",
+      "url": "https://learn.microsoft.com/en-us/linkedin/consumer/integrations/verified-on-linkedin/guides/implementation-guide",
+      "title": "Implementation Guide - LinkedIn | Microsoft Learn",
+      "kind": "official",
+      "fetchedAt": "2026-12-06T09:43:12.250Z"
+    },
+    {
+      "id": "S3",
+      "url": "https://evaboot.com/blog/what-is-linkedin-api",
+      "title": "What Is LinkedIn API? Complete Guide On How It Works [2026]",
+      "kind": "community",
+      "fetchedAt": "2026-12-06T09:43:12.250Z"
+    },
+    {
+      "id": "S4",
+      "url": "https://www.getphyllo.com/post/how-much-does-the-linkedin-api-cost-iv",
+      "title": "LinkedIn API 2026: Pricing, Access and How to Use It",
+      "kind": "community",
+      "fetchedAt": "2026-12-06T09:43:12.250Z"
+    },
+    {
+      "id": "S5",
+      "url": "https://socialmeai.com/blog/linkedin-api-approval-process",
+      "title": "LinkedIn API Approval Process: What It Takes to Get Access (2026 Guide) - Social Media Marketing AI",
+      "kind": "community",
+      "fetchedAt": "2026-12-06T09:43:12.250Z"
+    },
+    {
+      "id": "S6",
+      "url": "https://docs.composio.dev/toolkits/linkedin.md",
+      "title": "Composio docs: LinkedIn toolkit",
+      "kind": "composio",
+      "fetchedAt": "2026-12-06T09:43:12.250Z"
+    },
+    {
+      "id": "S7",
+      "url": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs.md",
+      "title": "Composio docs: custom auth configs",
+      "kind": "composio",
+      "fetchedAt": "2026-12-06T09:43:12.250Z"
+    },
+    {
+      "id": "S20",
+      "url": "https://learn.microsoft.com/en-us/linkedin/shared/authentication/getting-access",
+      "title": "LinkedIn (Microsoft Learn): Getting access to LinkedIn APIs",
+      "kind": "official",
+      "fetchedAt": "2026-12-06T10:14:16.227Z"
+    }
+  ],
+  "probe": {
+    "url": "https://developer.linkedin.com",
+    "ok": true,
+    "status": 200,
+    "finalUrl": "https://developer.linkedin.com/",
+    "loginWall": false,
+    "signals": [
+      "marketplace / app directory listing",
+      "privacy policy required"
+    ]
+  },
+  "verify": {
+    "checked": 16,
+    "confirmed": 14,
+    "downgraded": [
+      {
+        "id": "c6",
+        "reason": "quote too short to check"
+      },
+      {
+        "id": "c8",
+        "reason": "quote not found on https://www.getphyllo.com/post/how-much-does-the-linkedin-api-cost-iv"
+      }
+    ]
+  },
+  "error": null,
+  "createdAt": "2026-12-06T09:43:09.224Z",
+  "updatedAt": "2026-12-06T09:43:19.187Z",
+  "stats": {
+    "ms": 9962,
+    "searches": 3,
+    "pages": 5,
+    "modelCalls": 2
+  }
+}

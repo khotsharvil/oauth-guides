@@ -1,0 +1,596 @@
+{
+  "slug": "gmail",
+  "input": "Gmail",
+  "status": "done",
+  "origin": "library",
+  "events": [
+    {
+      "at": "2026-12-06T09:42:34.732Z",
+      "step": "identify",
+      "message": "Looking up \"Gmail\""
+    },
+    {
+      "at": "2026-12-06T09:42:37.889Z",
+      "step": "identify",
+      "message": "Gmail · auth looks like oauth2 · portal https://console.cloud.google.com"
+    },
+    {
+      "at": "2026-12-06T09:42:41.240Z",
+      "step": "research",
+      "message": "Reading 2 official pages, 3 community threads, and Composio's toolkit page"
+    },
+    {
+      "at": "2026-12-06T09:42:42.123Z",
+      "step": "probe",
+      "message": "Portal reachable, login required"
+    },
+    {
+      "at": "2026-12-06T09:42:42.124Z",
+      "step": "write",
+      "message": "Writing the guide from 7 sources"
+    },
+    {
+      "at": "2026-12-06T09:42:51.508Z",
+      "step": "verify",
+      "message": "Checked 25 claims against the pages: 25 confirmed, 0 marked uncertain"
+    }
+  ],
+  "guide": {
+    "app": {
+      "name": "Gmail",
+      "website": "https://developers.google.com/gmail/api/",
+      "developerPortal": "https://console.cloud.google.com",
+      "authType": "oauth2",
+      "interpretation": null
+    },
+    "verdict": {
+      "difficulty": "hard",
+      "oneLiner": "Minutes to test with up to 100 hand-added users. Going public depends on what your agent does: sending only (gmail.send) is a sensitive scope and needs Google's review; reading mail is restricted and needs a paid third-party security assessment every year, often weeks.",
+      "topBlocker": "Restricted scopes (gmail.readonly, full mail access): verification plus an annual security assessment. Ask for gmail.send alone if your agent only sends.",
+      "claimIds": [
+        "s1",
+        "s4",
+        "s3",
+        "s6",
+        "c3"
+      ]
+    },
+    "needOwnApp": {
+      "text": "Composio's managed OAuth is available so you can start immediately, but you should create your own OAuth app when you want your app's name on Google's consent screen, a dedicated API quota, or scopes that Composio's managed app doesn't cover.",
+      "claimIds": [
+        "c4",
+        "c5"
+      ]
+    },
+    "permissions": [
+      {
+        "agentDoes": "Sign the user in (name, email)",
+        "scopes": [
+          "openid",
+          "userinfo.email",
+          "userinfo.profile"
+        ],
+        "impact": "Non-sensitive. No review for these, and Testing refresh tokens don't expire after 7 days.",
+        "claimIds": [
+          "s2"
+        ]
+      },
+      {
+        "agentDoes": "Send email on the user's behalf",
+        "scopes": [
+          "gmail.send"
+        ],
+        "impact": "Sensitive: Google reviews it before public users can grant it, but no security assessment.",
+        "claimIds": [
+          "s4",
+          "s3"
+        ]
+      },
+      {
+        "agentDoes": "Read or triage the inbox",
+        "scopes": [
+          "gmail.readonly"
+        ],
+        "impact": "Restricted: verification plus a yearly third-party security assessment. Often weeks.",
+        "claimIds": [
+          "s4",
+          "s6",
+          "s7",
+          "c3"
+        ]
+      },
+      {
+        "agentDoes": "Full mailbox control (read, send, delete)",
+        "scopes": [
+          "https://mail.google.com/"
+        ],
+        "impact": "Restricted, and the broadest scope; Google asks for the narrowest scope that works.",
+        "claimIds": [
+          "c11",
+          "s6"
+        ]
+      }
+    ],
+    "testStage": {
+      "yourWork": "15-20 minutes",
+      "waiting": "none",
+      "steps": [
+        {
+          "title": "Create a Google Cloud project",
+          "detail": "Go to the Google Cloud Console and select the project that will own the OAuth app, or create one.",
+          "who": "you",
+          "link": "https://console.cloud.google.com/",
+          "claimIds": [
+            "c12"
+          ]
+        },
+        {
+          "title": "Enable the Gmail API",
+          "detail": "Go to APIs & Services -> Library, search for Gmail API, and click Enable.",
+          "who": "you",
+          "link": "https://console.cloud.google.com/",
+          "claimIds": [
+            "c13"
+          ]
+        },
+        {
+          "title": "Configure branding",
+          "detail": "Go to Google Auth Platform -> Branding. Enter the app name, user support email, and developer contact email, then save.",
+          "who": "you",
+          "link": "https://console.cloud.google.com/",
+          "claimIds": [
+            "c14"
+          ]
+        },
+        {
+          "title": "Set audience and test users",
+          "detail": "Under Audience, choose External. Add every account that will connect under Test users. Testing caps you at 100 test users, and their refresh tokens expire every 7 days, so test connections need re-authorising weekly.",
+          "who": "you",
+          "link": "https://console.cloud.google.com/",
+          "claimIds": [
+            "c15",
+            "c16",
+            "s1",
+            "s2"
+          ]
+        },
+        {
+          "title": "Add scopes",
+          "detail": "Under Data Access, click Add or remove scopes and add the scopes your auth config will request.",
+          "who": "you",
+          "link": "https://console.cloud.google.com/",
+          "claimIds": [
+            "c17"
+          ]
+        },
+        {
+          "title": "Create OAuth client ID",
+          "detail": "Under Clients, click Create client. Set Application type to Web application, name the client, and add the redirect URI https://backend.composio.dev/api/v1/auth-apps/add.",
+          "who": "you",
+          "link": "https://console.cloud.google.com/",
+          "claimIds": [
+            "c18",
+            "c19"
+          ]
+        }
+      ],
+      "requirements": [
+        "A Google Cloud project",
+        "The Gmail address of every tester (up to 100)"
+      ]
+    },
+    "goLive": {
+      "yourWork": "a few hours of paperwork (privacy policy, scope justifications, demo video)",
+      "waiting": "2-3 business days for branding; sensitive-scope review on top; restricted scopes often several weeks including the security assessment",
+      "steps": [
+        {
+          "title": "Publish branding",
+          "detail": "Publish branding in the Google Cloud Console and complete verification requirements.",
+          "who": "you",
+          "link": "https://console.cloud.google.com/",
+          "claimIds": [
+            "c20"
+          ]
+        },
+        {
+          "title": "Submit for verification",
+          "detail": "Navigate to the OAuth Verification Center to track data access status and provide additional information such as a demo video.",
+          "who": "you",
+          "link": "https://console.cloud.google.com/",
+          "claimIds": [
+            "c21"
+          ]
+        },
+        {
+          "title": "Complete CASA assessment",
+          "detail": "Work with a Google approved CASA vendor to complete the security assessment if requested.",
+          "who": "you",
+          "link": null,
+          "claimIds": [
+            "c22"
+          ]
+        }
+      ],
+      "requirements": [
+        "Verified brand: app name, logo, homepage and privacy policy on a domain you own",
+        "A demo video showing how each scope is used",
+        "For restricted scopes: a paid assessment by a Google-approved assessor, renewed every 12 months"
+      ]
+    },
+    "whenItBreaks": [
+      {
+        "symptom": "redirect_uri_mismatch",
+        "meaning": "The redirect URI configured in your Google Cloud Console does not match the URI expected by Composio.",
+        "fix": "Update the Authorized redirect URIs in your Google Cloud Console to match https://backend.composio.dev/api/v1/auth-apps/add exactly.",
+        "claimIds": [
+          "c19",
+          "c23"
+        ]
+      },
+      {
+        "symptom": "Error 400: invalid_scope",
+        "meaning": "The requested scopes are invalid or incorrectly formatted in the authorization URL.",
+        "fix": "Verify your scope values against the Google OAuth scopes docs and ensure they are added to your app.",
+        "claimIds": [
+          "c24"
+        ]
+      },
+      {
+        "symptom": "App is blocked",
+        "meaning": "Google blocked consent because the OAuth client requests scopes that Google hasn't approved for that client.",
+        "fix": "Complete verification for the added scopes or use an approved app configuration.",
+        "claimIds": [
+          "c25"
+        ]
+      },
+      {
+        "symptom": "Test connections stop working after about a week",
+        "meaning": "Apps in Testing get refresh tokens that expire after 7 days (unless they only ask for basic profile scopes).",
+        "fix": "Reconnect while testing; the limit goes away once the app is published to production.",
+        "claimIds": [
+          "s2"
+        ]
+      }
+    ],
+    "roundTrip": [
+      "Connect",
+      "Allow",
+      "correct page",
+      "one real API call"
+    ],
+    "claims": [
+      {
+        "id": "s1",
+        "text": "In Testing, an app is limited to 100 test users listed on the consent screen.",
+        "label": "sourced",
+        "sourceId": "S9",
+        "quote": "Projects configured with a publishing status of Testing are limited to up to 100 test users listed in the OAuth consent screen.",
+        "note": null
+      },
+      {
+        "id": "s2",
+        "text": "In Testing, refresh tokens expire after 7 days unless you only ask for name, email and profile, so connections silently break each week.",
+        "label": "sourced",
+        "sourceId": "S8",
+        "quote": "is issued a refresh token expiring in 7 days, unless the only OAuth scopes requested are a subset of name, email address, and user profile",
+        "note": null
+      },
+      {
+        "id": "s3",
+        "text": "Sensitive scopes need Google's review before users can grant them, and Workspace admins can restrict them.",
+        "label": "sourced",
+        "sourceId": "S10",
+        "quote": "Sensitive scopes require review by Google before a Google Account can grant access and might be restricted by Google Workspace organization administrators.",
+        "note": null
+      },
+      {
+        "id": "s4",
+        "text": "gmail.send ('Send email on your behalf') is listed with the sensitive scopes; gmail.readonly and https://mail.google.com/ are restricted.",
+        "label": "sourced",
+        "sourceId": "S11",
+        "quote": "Send email on your behalf.",
+        "note": "gmail.send appears in Google's table above the 'Restricted scopes' heading; gmail.readonly's restricted status is also stated in Composio's Gmail docs (c7)."
+      },
+      {
+        "id": "s5",
+        "text": "Brand verification comes first and typically takes 2-3 business days.",
+        "label": "sourced",
+        "sourceId": "S2",
+        "quote": "all apps must complete the brand verification step first, which typically takes 2-3 business days",
+        "note": null
+      },
+      {
+        "id": "s6",
+        "text": "Restricted scopes need a yearly third-party security assessment when data is accessed from or through a server, which is how Composio runs Gmail tools.",
+        "label": "sourced",
+        "sourceId": "S2",
+        "quote": "Apps accessing restricted data from or through a third-party server must undergo an annual security assessment by a Google-approved third party.",
+        "note": "The 'how Composio runs tools' part is our inference: Composio calls Gmail from its servers."
+      },
+      {
+        "id": "s7",
+        "text": "The assessment must be repeated at least every 12 months to keep restricted scopes.",
+        "label": "sourced",
+        "sourceId": "S2",
+        "quote": "complete a security assessment at least every 12 months after your assessor's Letter of Assessment (LOA) approval date",
+        "note": null
+      },
+      {
+        "id": "c1",
+        "text": "Apps requesting sensitive or restricted Google API scopes to access consumer data require additional verification and potentially a security assessment.",
+        "label": "sourced",
+        "sourceId": "S2",
+        "quote": "Apps requesting sensitive or restricted Google API scopes to access consumer data require additional verification and potentially a security assessment."
+      },
+      {
+        "id": "c2",
+        "text": "Apps accessing restricted data from or through a third-party server must undergo an annual security assessment by a Google-approved third party.",
+        "label": "sourced",
+        "sourceId": "S2",
+        "quote": "Apps accessing restricted data from or through a third-party server must undergo an annual security assessment by a Google-approved third party."
+      },
+      {
+        "id": "c3",
+        "text": "The restricted scopes verification process can potentially take several weeks to complete.",
+        "label": "sourced",
+        "sourceId": "S2",
+        "quote": "For this reason, the restricted scopes verification process can potentially take several weeks to complete."
+      },
+      {
+        "id": "c4",
+        "text": "Composio-managed OAuth available for Gmail.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "Composio-managed OAuth available? Yes"
+      },
+      {
+        "id": "c5",
+        "text": "Use your own Google OAuth app when you want your app's name on Google's consent screen, a dedicated API quota, or scopes that Composio's managed app doesn't cover.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "Use your own Google OAuth app when you want your app's name on Google's consent screen, a dedicated API quota, or scopes that Composio's managed app doesn't cover."
+      },
+      {
+        "id": "c6",
+        "text": "The scope gmail.readonly reads all resources and metadata without write operations.",
+        "label": "community",
+        "sourceId": "S3",
+        "quote": "https://www.googleapis.com/auth/gmail.readonly | Read all resources and metadata without write operations"
+      },
+      {
+        "id": "c7",
+        "text": "gmail.readonly is a restricted scope.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "https://mail.google.com/ and gmail.readonly are restricted scopes."
+      },
+      {
+        "id": "c8",
+        "text": "The scope gmail.send sends messages without mailbox read or modify privileges.",
+        "label": "community",
+        "sourceId": "S3",
+        "quote": "https://www.googleapis.com/auth/gmail.send | Send messages without mailbox read or modify privileges"
+      },
+      {
+        "id": "c9",
+        "text": "Sensitive scopes allow your app to read or modify user data beyond basic profile information, such as gmail.send.",
+        "label": "community",
+        "sourceId": "S4",
+        "quote": "Sensitive scopes allow your app to read or modify user data beyond basic profile information. For Gmail, these include: gmail.readonly - read all messages gmail.send - send email on behalf of user"
+      },
+      {
+        "id": "c10",
+        "text": "Full mailbox access including permanent deletion is provided by mail.google.com.",
+        "label": "community",
+        "sourceId": "S3",
+        "quote": "https://mail.google.com/ | Full mailbox access including permanent deletion"
+      },
+      {
+        "id": "c11",
+        "text": "https://mail.google.com/ is a restricted scope.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "https://mail.google.com/ and gmail.readonly are restricted scopes."
+      },
+      {
+        "id": "c12",
+        "text": "Open the Google Cloud console and select the project that will own the OAuth app, or create one.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "Open the Google Cloud console and select the project that will own the OAuth app, or create one."
+      },
+      {
+        "id": "c13",
+        "text": "Go to APIs & Services -> Library, search for Gmail API, and click Enable.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "Go to APIs & Services → Library, search for Gmail API, and click Enable."
+      },
+      {
+        "id": "c14",
+        "text": "Go to Google Auth Platform -> Branding. Enter the app name, user support email, and developer contact email, then save.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "Go to Google Auth Platform → Branding. If you see Get started, enter the app name, user support email, and developer contact email, then save."
+      },
+      {
+        "id": "c15",
+        "text": "External allows any Google account.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "External allows any Google account."
+      },
+      {
+        "id": "c16",
+        "text": "An External app starts in Testing; add every account that will connect under Test users.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "An External app starts in Testing; add every account that will connect under Test users."
+      },
+      {
+        "id": "c17",
+        "text": "Under Data Access, click Add or remove scopes and add the scopes your auth config will request.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "Under Data Access, click Add or remove scopes and add the scopes your auth config will request (see Scopes below)."
+      },
+      {
+        "id": "c18",
+        "text": "Under Clients, click Create client. Set Application type to Web application, name the client.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "Under Clients, click Create client. Set Application type to Web application, name the client"
+      },
+      {
+        "id": "c19",
+        "text": "Add the redirect URI https://backend.composio.dev/api/v1/auth-apps/add under Authorized redirect URIs.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "and add this URI under Authorized redirect URIs: https://backend.composio.dev/api/v1/auth-apps/add"
+      },
+      {
+        "id": "c20",
+        "text": "Publish branding in the Google Cloud Console.",
+        "label": "sourced",
+        "sourceId": "S2",
+        "quote": "Click the Publish branding button to make the new branding live."
+      },
+      {
+        "id": "c21",
+        "text": "Navigate to the OAuth Verification Center to track your Data access status and provide any additional information requested, such as a demonstration video.",
+        "label": "sourced",
+        "sourceId": "S2",
+        "quote": "If your app also requires verification for sensitive or restricted scopes, navigate to the OAuth Verification Center to track your Data access status and provide any additional information requested, such as a demonstration video."
+      },
+      {
+        "id": "c22",
+        "text": "Every app that requests access to Google users' restricted data and has the ability to access data from or through a third-party server must go through a security assessment from Google-empanelled security assessors.",
+        "label": "sourced",
+        "sourceId": "S2",
+        "quote": "Every app that requests access to Google users' restricted data and has the ability to access data from or through a third-party server must go through a security assessment from Google-empanelled security assessors."
+      },
+      {
+        "id": "c23",
+        "text": "The redirect URI in your OAuth app must exactly match oauth_redirect_uri in your Composio auth config.",
+        "label": "sourced",
+        "sourceId": "S7",
+        "quote": "The redirect URI in your OAuth app must exactly match oauth_redirect_uri in your Composio auth config."
+      },
+      {
+        "id": "c24",
+        "text": "The requested scopes are invalid or incorrectly formatted in the authorization URL.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "The requested scopes are invalid or incorrectly formatted in the authorization URL."
+      },
+      {
+        "id": "c25",
+        "text": "Google can block consent when the OAuth client requests scopes that Google hasn't approved for that client.",
+        "label": "sourced",
+        "sourceId": "S6",
+        "quote": "Google can block consent when the OAuth client requests scopes that Google hasn't approved for that client."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/policy-compliance",
+      "title": "Comply with OAuth 2.0 policies  |  App verification to use Google Authorization APIs  |  Google for Developers",
+      "kind": "official",
+      "fetchedAt": "2026-12-06T09:42:41.867Z"
+    },
+    {
+      "id": "S2",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/restricted-scope-verification#security-assessment",
+      "title": "Restricted scope verification | App verification to use Google Authorization APIs | Google for Developers",
+      "kind": "official",
+      "fetchedAt": "2026-12-06T09:42:41.867Z"
+    },
+    {
+      "id": "S3",
+      "url": "https://developers.apideck.com/connectors/gmail/docs/application_owner+oauth_credentials",
+      "title": "Gmail configuration - Apideck",
+      "kind": "community",
+      "fetchedAt": "2026-12-06T09:42:41.867Z"
+    },
+    {
+      "id": "S4",
+      "url": "https://www.unipile.com/integrating-google-oauth-2-0-user-authentication-into-your-app",
+      "title": "Google OAuth Verification & Gmail API Credentials (2026) - Unipile",
+      "kind": "community",
+      "fetchedAt": "2026-12-06T09:42:41.867Z"
+    },
+    {
+      "id": "S5",
+      "url": "https://docs.nango.dev/docs/api-integrations/google-shared/google-security-review",
+      "title": "Google App & Security Review - Nango Docs",
+      "kind": "community",
+      "fetchedAt": "2026-12-06T09:42:41.867Z"
+    },
+    {
+      "id": "S6",
+      "url": "https://docs.composio.dev/toolkits/gmail.md",
+      "title": "Composio docs: Gmail toolkit",
+      "kind": "composio",
+      "fetchedAt": "2026-12-06T09:42:41.867Z"
+    },
+    {
+      "id": "S7",
+      "url": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs.md",
+      "title": "Composio docs: custom auth configs",
+      "kind": "composio",
+      "fetchedAt": "2026-12-06T09:42:41.867Z"
+    },
+    {
+      "id": "S8",
+      "url": "https://developers.google.com/identity/protocols/oauth2",
+      "title": "Google: Using OAuth 2.0 to access Google APIs",
+      "kind": "official",
+      "fetchedAt": "2026-12-06T10:12:30.285Z"
+    },
+    {
+      "id": "S9",
+      "url": "https://support.google.com/cloud/answer/15549945",
+      "title": "Google Cloud Help: Manage app audience",
+      "kind": "official",
+      "fetchedAt": "2026-12-06T10:12:30.285Z"
+    },
+    {
+      "id": "S10",
+      "url": "https://developers.google.com/identity/protocols/oauth2/production-readiness/sensitive-scope-verification",
+      "title": "Google: Sensitive scope verification",
+      "kind": "official",
+      "fetchedAt": "2026-12-06T10:12:30.285Z"
+    },
+    {
+      "id": "S11",
+      "url": "https://developers.google.com/workspace/gmail/api/auth/scopes",
+      "title": "Gmail API: Choose scopes",
+      "kind": "official",
+      "fetchedAt": "2026-12-06T10:12:30.285Z"
+    }
+  ],
+  "probe": {
+    "url": "https://console.cloud.google.com",
+    "ok": true,
+    "status": 200,
+    "finalUrl": "https://accounts.google.com/v3/signin/identifier?continue=https://console.cloud.google.com/&followup=https://console.cloud.google.com/&osid=1&passive=1209600&service=cloudconsole&flowName=WebLiteSignIn&flowEntry=ServiceLogin&dsh=S-753902098:1796550160825841",
+    "loginWall": true,
+    "signals": []
+  },
+  "verify": {
+    "checked": 25,
+    "confirmed": 25,
+    "downgraded": []
+  },
+  "error": null,
+  "createdAt": "2026-12-06T09:42:34.731Z",
+  "updatedAt": "2026-12-06T09:42:51.530Z",
+  "stats": {
+    "ms": 16799,
+    "searches": 3,
+    "pages": 5,
+    "modelCalls": 2
+  }
+}

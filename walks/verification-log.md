@@ -31,3 +31,34 @@ Library guides are drafted by the same agent the live site uses, then checked by
 | 7 | Go-live requirement "Privacy policy URL" | The form has no privacy policy field; there's no go-live step at all | Walk | Removed |
 
 **Couldn't verify:** whether Composio's GitHub auth config handles refresh tokens if "Expire user access tokens" is on.
+
+## Gmail (sourced, not walked)
+
+| # | Agent's draft said | What we found | Evidence | Change |
+|---|---|---|---|---|
+| 1 | One verdict: Hard | Difficulty depends on the scope: sign-in has no review; gmail.send is *sensitive* (reviewed); read access is *restricted* (verification + annual security assessment) | developers.google.com Gmail scopes; sensitive and restricted scope verification pages | Permissions table rebuilt around what the agent does |
+| 2 | Not mentioned | Testing is capped at **100 test users**, and their refresh tokens **expire after 7 days** | support.google.com/cloud/answer/15549945; developers.google.com/identity/protocols/oauth2 | Added to Stage 1 and "When it breaks" |
+| 3 | Not mentioned | Brand verification comes first, typically 2–3 business days; the assessment repeats every 12 months | restricted-scope-verification page | Added to go-live |
+| 4 | — | Composio calls Gmail from its servers, so the "from or through a server" condition for the security assessment applies (our inference, labelled as such) | restricted-scope-verification page | Note on claim s6 |
+
+## WhatsApp (sourced + author's experience)
+
+| # | Agent's draft said | What we found | Evidence | Change |
+|---|---|---|---|---|
+| 1 | Read **0 official pages** (blogs only) | Meta moved its docs to `developers.facebook.com/documentation/business-messaging/...`; old URLs redirect to one overview page | Manual fetch | Key facts re-sourced from Meta's phone-numbers page |
+| 2 | Business verification is step 1 of *testing* (1–3 days) | Meta auto-creates a **test number**; testing takes minutes with no verification | Meta phone-numbers + get-started pages | Test stage rewritten; verdict Hard → **Medium** |
+| 3 | Not mentioned | The real-number switch is the hard part; the add/replace-number option is hard to find | Author's experience (Tested) | Added, with where to look |
+| 4 | Not mentioned | A number active on WhatsApp can't be registered until deleted; new portfolios are capped at **2 numbers** until verified; a display name is required | Meta phone-numbers page | Added to go-live |
+| 5 | — | Which Business portfolio owns the app matters; assets scattered across portfolios are painful (author's Meta Ads experience) | Author | Added to "Do you need your own app?" |
+
+## LinkedIn (sourced, not walked)
+
+| # | Agent's draft said | What we found | Evidence | Change |
+|---|---|---|---|---|
+| 1 | "Partner approval is required before you can use **any** LinkedIn API" (from a blog) | Wrong: LinkedIn lists **Open Permissions** (Sign In with OpenID Connect, Share on LinkedIn) available to all developers without approval | learn.microsoft.com/linkedin/shared/authentication/getting-access | Two claims downgraded with a note; verdict split into self-serve vs partner |
+| 2 | Self-serve permissions marked Uncertain | Confirmed in LinkedIn's docs, added from the Products tab | Same page | Re-sourced |
+| 3 | Partner review times (2–4 weeks initial, up to 12 weeks) | Only in community sources | Blogs | Kept, labelled Community |
+
+## What the sample says about the agent
+
+Across 5 apps the agent's most common failure is **source selection, not writing**: it missed moved docs (Slack, WhatsApp, LinkedIn's first run), trusted user-written pages on official domains (GitHub issues), cited another AI-generated guide, and let a single blog overrule the provider (LinkedIn). The code verifier caught misquotes but can't catch a true quote from a wrong source. Each of these became an agent fix or a prompt rule; the rest is why library guides get a human pass.
