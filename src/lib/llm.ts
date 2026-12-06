@@ -47,22 +47,57 @@ let anthropic: Anthropic | null = null;
 const PRICE: Record<string, [number, number]> = { "claude-opus-5-5": [4, 20], "claude-sonnet-5-5": [2, 10], "claude-haiku-4-5": [1, 5] };
 export const spend = { usd: 0 };
 
-// Structured output via output_config.format; the SDK parses the reply against the Zod schema.
+// Small schemas use strict structured output. The full guide schema is too large for Claude's
+// constrained-decoding grammar ("compiled grammar is too large"), so for it we put the JSON Schema
+// in the prompt, validate with Zod ourselves, and give Claude one repair attempt with the exact error.
 async function callAnthropic<T>(model: string, prompt: string, schema: z.ZodType<T>, effort: "low" | "medium"): Promise<T> {
   anthropic ??= new Anthropic({ timeout: 180_000, maxRetries: 1 });
-  try {
-    const res = await anthropic.messages.parse({
-      model,
-      max_tokens: 16000,
-      output_config: { effort, format: zodOutputFormat(schema) },
-      messages: [{ role: "user", content: prompt }],
-    });
+  const bill = (u: { input_tokens: number; output_tokens: number }) => {
     const [pin, pout] = PRICE[model] ?? [0, 0];
-    spend.usd += (res.usage.input_tokens * pin + res.usage.output_tokens * pout) / 1e6;
-    if (res.stop_reason === "refusal") throw new Error(`anthropic ${model} declined the request`);
-    if (res.stop_reason === "max_tokens") throw new Error(`anthropic ${model} ran out of output tokens`);
-    if (res.parsed_output == null) throw new Error(`anthropic ${model} returned no parseable output`);
-    return res.parsed_output as T;
+    spend.usd += (u.input_tokens * pin + u.output_tokens * pout) / 1e6;
+  };
+  const check = (stop: string | null) => {
+    if (stop === "refusal") throw new Error(`anthropic ${model} declined the request`);
+    if (stop === "max_tokens") throw new Error(`anthropic ${model} ran out of output tokens`);
+  };
+  try {
+    const jsonSchema = JSON.stringify(z.toJSONSchema(schema));
+    if (jsonSchema.length < 4000) {
+      const res = await anthropic.messages.parse({
+        model,
+        max_tokens: 16000,
+        output_config: { effort, format: zodOutputFormat(schema) },
+        messages: [{ role: "user", content: prompt }],
+      });
+      bill(res.usage);
+      check(res.stop_reason);
+      if (res.parsed_output == null) throw new Error(`anthropic ${model} returned no parseable output`);
+      return res.parsed_output as T;
+    }
+    const messages: Anthropic.MessageParam[] = [
+      {
+        role: "user",
+        content: `${prompt}\n\nReturn ONLY one JSON object (no prose, no code fences) that validates against this JSON Schema:\n${jsonSchema}`,
+      },
+    ];
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const res = await anthropic.messages.create({ model, max_tokens: 16000, output_config: { effort }, messages });
+      bill(res.usage);
+      check(res.stop_reason);
+      const text = res.content.map((b) => (b.type === "text" ? b.text : "")).join("");
+      const start = text.indexOf("{");
+      const end = text.lastIndexOf("}");
+      let problem: string;
+      try {
+        const parsed = schema.safeParse(JSON.parse(text.slice(start, end + 1)));
+        if (parsed.success) return parsed.data;
+        problem = parsed.error.message.slice(0, 2000);
+      } catch (e) {
+        problem = `Invalid JSON: ${(e as Error).message}`;
+      }
+      messages.push({ role: "assistant", content: res.content }, { role: "user", content: `That JSON failed validation:\n${problem}\nReturn the corrected full JSON object only.` });
+    }
+    throw new Error(`anthropic ${model} could not produce valid JSON`);
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) throw new QuotaError(`anthropic ${model} 429: ${e.message}`);
     if (e instanceof Anthropic.BadRequestError && /credit balance/i.test(e.message)) throw new QuotaError(`anthropic ${model} 402: out of credits`);
