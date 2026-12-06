@@ -1,0 +1,167 @@
+import { z } from "zod";
+import { generateJson, QuotaError } from "./gemini";
+import { probePortal } from "./probe";
+import { Guide, type GuideRecord, type Probe, type Source } from "./schema";
+import { getRun, saveRun } from "./store";
+import { verifyGuide } from "./verify";
+import { extract, hostOf, rootDomain, search, type SearchHit } from "./web";
+
+const MAX_OFFICIAL = 6;
+const MAX_COMMUNITY = 3;
+const SOURCE_CHARS = 14_000;
+
+const Identity = z.object({
+  found: z.boolean().describe("false if no real product with an API can be identified"),
+  appName: z.string(),
+  website: z.string().nullable(),
+  developerPortal: z.string().nullable().describe("URL where developers create/register apps, if visible in results"),
+  officialDomains: z
+    .array(z.string())
+    .describe("Domains hosting the provider's OFFICIAL docs, e.g. ['calendly.com']. Include docs hosted elsewhere by the owner, e.g. LinkedIn's API docs are on learn.microsoft.com, so include 'learn.microsoft.com'."),
+  docUrls: z.array(z.string()).describe("Up to 5 result URLs from the provider's own docs most relevant to creating an OAuth app, scopes, and app review/verification. Only URLs that appear in the results."),
+  authGuess: z.enum(["oauth2", "oauth1", "api_key_only", "oauth2_and_api_key", "unknown"]),
+  interpretation: z.string().nullable().describe("If the input was ambiguous or misspelled, which product you picked and why. Else null."),
+  composioSlug: z.string().describe("Lowercase toolkit slug Composio would likely use, e.g. 'googlecalendar', 'calendly'"),
+});
+
+type Ctx = { rec: GuideRecord; t0: number; searches: number; pages: number; modelCalls: number };
+
+async function log(ctx: Ctx, step: string, message: string) {
+  ctx.rec.events.push({ at: new Date().toISOString(), step, message });
+  await saveRun(ctx.rec);
+}
+
+function hitsBlock(hits: SearchHit[]) {
+  return hits.map((h, i) => `[${i + 1}] ${h.title}\n${h.url}\n${h.content.slice(0, 400)}`).join("\n\n");
+}
+
+async function identify(ctx: Ctx, input: string) {
+  const isUrl = /\.[a-z]{2,}(\/|$)/i.test(input.trim());
+  const q = isUrl ? `${hostOf(input.startsWith("http") ? input : `https://${input}`)} developer API OAuth app` : `${input} developer API OAuth app create`;
+  const hits = await search(q, 8);
+  ctx.searches++;
+  ctx.modelCalls++;
+  const id = await generateJson(
+    `A developer typed "${input}" into a tool that writes OAuth app setup guides. Identify which product they mean and its official developer documentation, using ONLY these search results. If the name looks misspelled, pick the most likely real product and say so in interpretation. If it could be several products, pick the one with a developer API and say which.
+
+Search results:
+${hitsBlock(hits)}`,
+    Identity,
+  );
+  // Only trust URLs the search actually returned on the provider's own domains.
+  const official = new Set(id.officialDomains.map((d) => rootDomain(d.replace(/^www\./, ""))));
+  const fromHits = new Set(hits.map((h) => h.url));
+  id.docUrls = id.docUrls.filter((u) => fromHits.has(u) && official.has(rootDomain(hostOf(u))));
+  if (!id.docUrls.length) id.docUrls = hits.filter((h) => official.has(rootDomain(hostOf(h.url)))).slice(0, 3).map((h) => h.url);
+  return { id, official };
+}
+
+async function research(ctx: Ctx, appName: string, official: Set<string>, docUrls: string[], composioSlug: string) {
+  const [policyHits, communityHits, composio] = await Promise.all([
+    search(`${appName} OAuth scopes app review verification publish production requirements`, 8),
+    search(`${appName} OAuth app approval review how long rejected developers`, 8),
+    fetchComposio(composioSlug),
+  ]);
+  ctx.searches += 2;
+
+  const officialUrls = [...new Set([...docUrls, ...policyHits.filter((h) => official.has(rootDomain(hostOf(h.url)))).map((h) => h.url)])].slice(0, MAX_OFFICIAL);
+  const communityPicks = communityHits
+    .filter((h) => !official.has(rootDomain(hostOf(h.url))) && !hostOf(h.url).endsWith("composio.dev"))
+    .slice(0, MAX_COMMUNITY);
+
+  await log(ctx, "research", `Reading ${officialUrls.length} official pages, ${communityPicks.length} community threads${composio ? ", and Composio's toolkit page" : ""}`);
+  const pages = await extract([...officialUrls, ...communityPicks.map((h) => h.url)]);
+  ctx.pages += pages.size;
+
+  const now = new Date().toISOString();
+  const sources: Source[] = [];
+  const add = (url: string, title: string, kind: Source["kind"], text: string) =>
+    sources.push({ id: `S${sources.length + 1}`, url, title, kind, fetchedAt: now, text: text.slice(0, SOURCE_CHARS) });
+
+  for (const u of officialUrls) if (pages.get(u)) add(u, policyHits.find((h) => h.url === u)?.title ?? u, "official", pages.get(u)!);
+  // Community pages often block extraction; the search snippet is still real text from that page.
+  for (const h of communityPicks) add(h.url, h.title, "community", pages.get(h.url) ?? h.content);
+  if (composio) add(composio.url, `Composio docs: ${appName} toolkit`, "composio", composio.text);
+  const generic = await fetchText("https://docs.composio.dev/docs/auth-configuration/custom-auth-configs.md");
+  if (generic) add("https://docs.composio.dev/docs/auth-configuration/custom-auth-configs.md", "Composio docs: custom auth configs", "composio", generic);
+  return sources;
+}
+
+async function fetchText(url: string): Promise<string | null> {
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    return res.ok ? await res.text() : null;
+  } catch {
+    return null;
+  }
+}
+
+// Composio publishes a page per toolkit; keep the header + FAQ, drop the long tool list.
+async function fetchComposio(slug: string) {
+  const url = `https://docs.composio.dev/toolkits/${slug}.md`;
+  const text = await fetchText(url);
+  if (!text || /# Page not found/i.test(text)) return null;
+  return { url, text: text.split(/\n## Tools\b/)[0] };
+}
+
+function writerPrompt(input: string, id: z.infer<typeof Identity>, sources: Source[], probe: Probe | null) {
+  const src = sources.map((s) => `<source id="${s.id}" kind="${s.kind}" url="${s.url}">\n${s.text}\n</source>`).join("\n\n");
+  return `You write OAuth app setup guides for developers who build AI agents on Composio (an integration platform). A developer needs to create an OAuth app with "${id.appName}" and get it approved so their agent can act in users' accounts.
+
+Write the guide ONLY from the sources below. Rules that matter more than polish:
+- Every factual claim goes in "claims" with a short id (c1, c2...). Reference claim ids from sections. Aim for 15-30 claims: back each step, requirement, wait time and error with one.
+- label "sourced": you MUST give sourceId and a quote copied character-for-character from that source (10-40 words, one contiguous fragment, no ellipses, no edits). If you cannot quote it, label it "uncertain" with a note.
+- label "community": same rule, from a kind="community" source (forums, Reddit, blogs). Use these for real-world approval times and rejection reasons.
+- Never label anything "tested": nobody has walked this portal for this guide.
+- Put numbers (days, user limits, prices) in a claim only if the quote contains that number. Otherwise describe without the number and mark uncertain.
+- If the sources are thin, say less and mark more as uncertain. A confident invented step is the worst possible output.
+- Step "detail": use exact button/field labels only if a source shows them; otherwise say "(labels from docs; not walked)".
+- who="you" for anything needing a human: consent clicks, identity/business verification, legal pages, payment, review videos, partner applications. who="agent" for things a coding agent can do (writing config, registering redirect URIs via API/manifest, code).
+- Composio specifics: if the Composio source says managed OAuth is available, say developers can start with it and when they'd need their own app. The redirect URI to register must exactly match the oauth_redirect_uri in the Composio auth config; quote the Composio source for the URL.
+- Difficulty: easy = minutes, no review; medium = some review or paperwork, days; hard = verification/security assessment, weeks; gated = partner/approval that may be refused.
+- Separate testStage (you + test users) from goLive (real users, other orgs, marketplace).
+- whenItBreaks: include redirect_uri mismatch and "lands on the wrong page after Allow" where relevant, plus provider-specific errors from the sources.
+${id.interpretation ? `- The input was "${input}"; interpretation: ${id.interpretation}. Put this in app.interpretation.` : ""}
+${id.authGuess === "api_key_only" ? "- The provider may not support OAuth at all. If the sources confirm API keys only, say so plainly in the verdict, keep stages short, and explain how to get an API key." : ""}
+
+Portal probe (plain HTTP fetch of the developer portal, no login): ${probe ? JSON.stringify(probe) : "not run"}
+
+${src}`;
+}
+
+export async function runAgent(slug: string, input: string): Promise<void> {
+  const rec: GuideRecord = (await getRun(slug)) ?? {
+    slug, input, status: "running", origin: "live", events: [], guide: null, sources: [], probe: null, verify: null, error: null,
+    createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(),
+  };
+  Object.assign(rec, { status: "running", events: [], guide: null, error: null, input });
+  const ctx: Ctx = { rec, t0: Date.now(), searches: 0, pages: 0, modelCalls: 0 };
+  try {
+    await log(ctx, "identify", `Looking up "${input}"`);
+    const { id, official } = await identify(ctx, input);
+    if (!id.found) throw new Error(`Couldn't identify a product with a developer API for "${input}". Try the full name or the website.`);
+    await log(ctx, "identify", `${id.appName}${id.interpretation ? ` (${id.interpretation})` : ""} · auth looks like ${id.authGuess} · portal ${id.developerPortal ?? "not found"}`);
+
+    const [sources, probe] = await Promise.all([
+      research(ctx, id.appName, official, id.docUrls, id.composioSlug),
+      id.developerPortal ? probePortal(id.developerPortal) : Promise.resolve(null),
+    ]);
+    rec.sources = sources.map(({ text: _t, ...s }) => s);
+    rec.probe = probe;
+    if (probe) await log(ctx, "probe", probe.ok ? `Portal reachable${probe.loginWall ? ", login required" : ""}${probe.signals.length ? ` · mentions: ${probe.signals.join(", ")}` : ""}` : "Portal didn't respond to a plain fetch");
+    if (!sources.some((s) => s.kind === "official")) await log(ctx, "research", "No official docs could be read; the guide will be mostly uncertain");
+
+    await log(ctx, "write", `Writing the guide from ${sources.length} sources`);
+    ctx.modelCalls++;
+    const draft = await generateJson(writerPrompt(input, id, sources, probe), Guide);
+
+    const { guide, result } = verifyGuide(draft, sources);
+    await log(ctx, "verify", `Checked ${result.checked} claims against the pages: ${result.confirmed} confirmed, ${result.downgraded.length} marked uncertain`);
+    Object.assign(rec, { guide, verify: result, status: "done" });
+  } catch (e) {
+    rec.status = "failed";
+    rec.error = e instanceof QuotaError ? "The live agent hit its free-tier limit. Try again in a minute, or open a library guide." : (e as Error).message;
+  }
+  rec.stats = { ms: Date.now() - ctx.t0, searches: ctx.searches, pages: ctx.pages, modelCalls: ctx.modelCalls };
+  await saveRun(rec);
+}
