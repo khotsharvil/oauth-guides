@@ -60,7 +60,7 @@ export function GuideView({ initial }: { initial: GuideRecord }) {
             </span>
           )}
           <span>
-            · {rec.origin === "library" ? "library guide, checked by hand" : "generated live"} · {rec.updatedAt.slice(0, 10)}
+            · {rec.origin === "library" ? "library guide, checked by hand" : "generated live"}{rec.writerModel ? ` by ${rec.writerModel.split(":")[1]}` : ""} · {rec.updatedAt.slice(0, 10)}
           </span>
         </div>
         <div className="flex flex-wrap gap-4">

@@ -108,4 +108,5 @@ export type GuideRecord = {
   createdAt: string;
   updatedAt: string;
   stats?: { ms: number; searches: number; pages: number; modelCalls: number };
+  writerModel?: string;
 };

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { generateJson, LIGHT_MODELS, QuotaError } from "./gemini";
+import { generateJson, LIGHT_MODELS, QuotaError } from "./llm";
 import { probePortal } from "./probe";
 import { Guide, type GuideRecord, type Probe, type Source } from "./schema";
 import { getRun, saveRun } from "./store";
@@ -167,7 +167,9 @@ export async function runAgent(slug: string, input: string): Promise<void> {
 
     await log(ctx, "write", `Writing the guide from ${sources.length} sources`);
     ctx.modelCalls++;
-    const draft = await generateJson(writerPrompt(input, id, sources, probe), Guide);
+    let writer = "";
+    const draft = await generateJson(writerPrompt(input, id, sources, probe), Guide, undefined, (m) => (writer = m));
+    rec.writerModel = writer;
 
     const { guide, result } = verifyGuide(draft, sources);
     await log(ctx, "verify", `Checked ${result.checked} claims against the pages: ${result.confirmed} confirmed, ${result.downgraded.length} marked uncertain`);
