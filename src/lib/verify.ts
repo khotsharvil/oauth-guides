@@ -19,8 +19,9 @@ export function normalize(s: string): string {
     .trim();
 }
 
+// Standalone numbers only: the "2" in "OAuth2", "3LO" or "S256" is part of a name, not a claim.
 function numbersIn(s: string): string[] {
-  return (s.match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(",", ""));
+  return (s.match(/(?<![A-Za-z\d])\d+(?:[.,]\d+)?(?![A-Za-z\d])/g) ?? []).map((n) => n.replace(",", ""));
 }
 
 export function verifyGuide(guide: Guide, sources: Source[]): { guide: Guide; result: VerifyResult } {
