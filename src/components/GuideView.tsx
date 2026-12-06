@@ -74,6 +74,20 @@ export function GuideView({ initial }: { initial: GuideRecord }) {
         </div>
       </section>
 
+      {(g.labelConflicts ?? []).length > 0 && (
+        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
+          <div className="font-medium text-amber-900">Sources disagree on some labels: check your screen</div>
+          <ul className="mt-1 space-y-0.5 text-amber-900">
+            {g.labelConflicts!.map((lc, i) => (
+              <li key={i}>
+                {lc.thing}: {lc.variants.map((v) => `"${v}"`).join(" vs ")}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-xs text-amber-800">Dashboards get redesigned and docs lag behind. Each name above was found by code in a page we read.</p>
+        </div>
+      )}
+
       <StageView n={1} title="Get it working" who="you and a few test users" stage={g.testStage} claims={claims} />
       <StageView n={2} title="Go live" who="real users outside your account" stage={g.goLive} claims={claims} />
 

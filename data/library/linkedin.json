@@ -365,7 +365,8 @@
         "sourceId": "S6",
         "quote": "The default OAuth app is shared across users and has strict rate limits. Use your own OAuth app for production to avoid shared quotas."
       }
-    ]
+    ],
+    "labelConflicts": []
   },
   "sources": [
     {

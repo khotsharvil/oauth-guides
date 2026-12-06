@@ -82,5 +82,33 @@
     "confirmed": 11,
     "writer": "gemini:gemini-3.5-flash",
     "interpretation": null
+  },
+  {
+    "input": "Linear",
+    "app": "Linear",
+    "status": "done",
+    "error": null,
+    "difficulty": "easy",
+    "seconds": 106,
+    "officialPages": 2,
+    "claims": 12,
+    "checked": 12,
+    "confirmed": 12,
+    "writer": "gemini:gemini-2.5-flash",
+    "interpretation": null
+  },
+  {
+    "input": "Zoho Books",
+    "app": "Zoho Books",
+    "status": "done",
+    "error": null,
+    "difficulty": "medium",
+    "seconds": 111,
+    "officialPages": 3,
+    "claims": 20,
+    "checked": 20,
+    "confirmed": 15,
+    "writer": "gemini:gemini-2.5-flash",
+    "interpretation": null
   }
 ]

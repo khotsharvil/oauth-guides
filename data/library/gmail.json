@@ -490,7 +490,8 @@
         "sourceId": "S6",
         "quote": "Google can block consent when the OAuth client requests scopes that Google hasn't approved for that client."
       }
-    ]
+    ],
+    "labelConflicts": []
   },
   "sources": [
     {

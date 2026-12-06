@@ -68,6 +68,16 @@ export const Guide = z.object({
     z.object({ symptom: z.string(), meaning: z.string(), fix: z.string(), claimIds: z.array(z.string()) }),
   ),
   roundTrip: z.array(z.string()).describe("Ordered checks: Connect -> Allow -> correct page -> one real API call"),
+  labelConflicts: z
+    .array(
+      z.object({
+        thing: z.string().describe("What the UI element is, e.g. 'redirect URL field'"),
+        variants: z.array(z.string()).describe("The different exact names sources use, each copied verbatim, e.g. ['Authorization callback URL', 'Redirect URIs']"),
+        sourceIds: z.array(z.string()),
+      }),
+    )
+    .default([])
+    .describe("Places where sources name the same button/field/menu differently. Empty if they agree."),
   claims: z.array(Claim),
 });
 export type Guide = z.infer<typeof Guide>;

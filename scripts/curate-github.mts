@@ -153,6 +153,14 @@ g.roundTrip = [
   "If your users work in organizations, test with an org that has access restrictions on, and confirm what happens before and after owner approval.",
 ];
 
+g.labelConflicts = [
+  {
+    thing: "Redirect field on the OAuth app form",
+    variants: ["Redirect URIs (live form, walked 6 Dec 2026)", "Authorization callback URL (GitHub docs and Composio docs)"],
+    sourceIds: [S1, "S9"],
+  },
+];
+
 rec.origin = "library";
 await fs.writeFile("data/library/github.json", JSON.stringify(rec, null, 2));
 console.log("github library guide written:", g.claims.length, "claims");

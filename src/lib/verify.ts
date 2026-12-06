@@ -55,10 +55,19 @@ export function verifyGuide(guide: Guide, sources: Source[]): { guide: Guide; re
   const keep = (xs: string[]) => xs.filter((x) => ids.has(x));
   const fixStage = (st: Guide["testStage"]) => ({ ...st, steps: st.steps.map((s) => ({ ...s, claimIds: keep(s.claimIds) })) });
 
+  // A label conflict only counts if code finds each name in some fetched page, and at least two survive.
+  const labelConflicts = (guide.labelConflicts ?? [])
+    .map((lc) => ({
+      ...lc,
+      variants: lc.variants.filter((v) => v.trim().length > 2 && [...normText.values()].some((t) => t.includes(normalize(v)))),
+    }))
+    .filter((lc) => new Set(lc.variants.map(normalize)).size >= 2);
+
   return {
     guide: {
       ...guide,
       claims,
+      labelConflicts,
       verdict: { ...guide.verdict, claimIds: keep(guide.verdict.claimIds) },
       needOwnApp: { ...guide.needOwnApp, claimIds: keep(guide.needOwnApp.claimIds) },
       permissions: guide.permissions.map((p) => ({ ...p, claimIds: keep(p.claimIds) })),

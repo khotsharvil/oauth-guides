@@ -421,7 +421,8 @@
         "sourceId": "S7",
         "quote": "When a member of a Slack workspace tries to install a non-Marketplace app. With Composio managed auth, that means the Legacy managed app."
       }
-    ]
+    ],
+    "labelConflicts": []
   },
   "sources": [
     {

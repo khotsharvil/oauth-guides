@@ -128,7 +128,8 @@ Write the guide ONLY from the sources below. Rules that matter more than polish:
 - Never label anything "tested": nobody has walked this portal for this guide.
 - Put numbers (days, user limits, prices) in a claim only if the quote contains that number. Otherwise describe without the number and mark uncertain.
 - If the sources are thin, say less and mark more as uncertain. A confident invented step is the worst possible output.
-- Step "detail": use exact button/field labels only if a source shows them; otherwise say "(labels from docs; not walked)".
+- Step "detail": use exact button/field labels only if a source shows them. For labels, trust kind="official" sources over kind="composio" and kind="community" ones, and prefer the most recently updated page.
+- labelConflicts: if two sources name the same button, field or menu differently (e.g. one says "Authorization callback URL", another "Redirect URIs"), list each name verbatim. Dashboards get redesigned and docs lag, so a conflict is a warning for the developer to check their screen.
 - who="you" for anything needing a human: consent clicks, identity/business verification, legal pages, payment, review videos, partner applications. who="agent" for things a coding agent can do (writing config, registering redirect URIs via API/manifest, code).
 - Composio specifics: if the Composio source says managed OAuth is available, say developers can start with it and when they'd need their own app. The redirect URI to register must exactly match the oauth_redirect_uri in the Composio auth config; quote the Composio source for the URL.
 - Difficulty: easy = minutes, no review; medium = some review or paperwork, days; hard = verification/security assessment, weeks; gated = partner/approval that may be refused.
