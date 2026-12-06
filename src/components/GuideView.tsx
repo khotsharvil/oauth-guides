@@ -232,8 +232,13 @@ function StageView({ n, title, who, stage, claims }: { n: number; title: string;
                 <span className="text-stone-400 transition group-open:rotate-90">›</span>
               </summary>
               <div className="px-4 pb-3 pl-12 text-sm text-stone-700">
-                <p className="whitespace-pre-line">{s.detail}</p>
-                {s.link && (
+                <p className="whitespace-pre-line">{s.detail.replace(/\s*\((labels|label) from (LinkedIn's )?docs[^)]*\)\.?/i, "")}</p>
+                <p className="mt-1 text-xs text-stone-500">
+                  {s.claimIds.some((id) => claims.get(id)?.label === "tested")
+                    ? "Walked by hand: labels match the live screens on the date shown."
+                    : "Labels from documentation, not walked: the live screen may differ."}
+                </p>
+                {s.link && s.link !== stage.steps[i - 1]?.link && (
                   <a href={s.link} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sky-800 underline break-all">
                     {s.link}
                   </a>
@@ -263,23 +268,32 @@ function Refs({ ids, claims, open: showAll = false }: { ids: string[]; claims: M
       </ul>
     );
   }
-  const sel = list.find((c) => c.id === open);
+  // One chip per label ("Sourced · 4"), not one per claim; clicking shows that label's claims.
+  const labels = [...new Set(list.map((c) => c.label))];
   return (
     <div className="mt-2">
       <div className="flex flex-wrap gap-1">
-        {list.map((c) => (
-          <button
-            key={c.id}
-            onClick={() => setOpen(open === c.id ? null : c.id)}
-            className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${LABEL[c.label].cls} ${open === c.id ? "ring-1 ring-stone-500" : ""}`}
-          >
-            {LABEL[c.label].text}
-          </button>
-        ))}
+        {labels.map((l) => {
+          const n = list.filter((c) => c.label === l).length;
+          return (
+            <button
+              key={l}
+              onClick={() => setOpen(open === l ? null : l)}
+              className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${LABEL[l].cls} ${open === l ? "ring-1 ring-stone-500" : ""}`}
+            >
+              {LABEL[l].text}
+              {n > 1 ? ` · ${n}` : ""}
+            </button>
+          );
+        })}
       </div>
-      {sel && (
-        <div className="mt-2">
-          <ClaimDetail c={sel} />
+      {open && (
+        <div className="mt-2 space-y-2">
+          {list
+            .filter((c) => c.label === open)
+            .map((c) => (
+              <ClaimDetail key={c.id} c={c} />
+            ))}
         </div>
       )}
     </div>
