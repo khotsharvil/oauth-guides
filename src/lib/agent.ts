@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { generateJson, LIGHT_MODELS, QuotaError } from "./llm";
+import { generateJson, LIGHT_MODELS, QuotaError, spend } from "./llm";
 import { probePortal } from "./probe";
 import { Guide, type GuideRecord, type Probe, type Source } from "./schema";
 import { getRun, saveRun } from "./store";
@@ -152,6 +152,7 @@ export async function runAgent(slug: string, input: string): Promise<void> {
   };
   Object.assign(rec, { status: "running", events: [], guide: null, error: null, input });
   const ctx: Ctx = { rec, t0: Date.now(), searches: 0, pages: 0, modelCalls: 0 };
+  const spend0 = spend.usd; // approximate if two runs overlap
   try {
     await log(ctx, "identify", `Looking up "${input}"`);
     const { id, official } = await identify(ctx, input);
@@ -188,6 +189,6 @@ export async function runAgent(slug: string, input: string): Promise<void> {
             ? "Couldn't reach the search or model service (network error). Try again in a minute."
             : msg;
   }
-  rec.stats = { ms: Date.now() - ctx.t0, searches: ctx.searches, pages: ctx.pages, modelCalls: ctx.modelCalls };
+  rec.stats = { ms: Date.now() - ctx.t0, searches: ctx.searches, pages: ctx.pages, modelCalls: ctx.modelCalls, usd: Math.round((spend.usd - spend0) * 1000) / 1000 };
   await saveRun(rec);
 }

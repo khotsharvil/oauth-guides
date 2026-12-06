@@ -117,6 +117,6 @@ export type GuideRecord = {
   error: string | null;
   createdAt: string;
   updatedAt: string;
-  stats?: { ms: number; searches: number; pages: number; modelCalls: number };
+  stats?: { ms: number; searches: number; pages: number; modelCalls: number; usd?: number };
   writerModel?: string;
 };
