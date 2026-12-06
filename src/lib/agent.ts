@@ -80,6 +80,8 @@ async function research(ctx: Ctx, appName: string, official: (url: string) => bo
   const communityPicks = communityHits
     // Skip Composio (read separately) and demo-hosting sites, which are often other AI-generated guides: citing them is circular.
     .filter((h) => !official(h.url) && !/(composio\.dev|vercel\.app|netlify\.app|github\.io|pages\.dev)$/.test(hostOf(h.url)))
+    // Off-topic threads (another platform's app review) are noise: keep only ones that name the app.
+    .filter((h) => `${h.title} ${h.content}`.toLowerCase().includes(appName.toLowerCase().split(/\s+/)[0]))
     .slice(0, MAX_COMMUNITY);
 
   await log(ctx, "research", `Reading ${officialUrls.length} official pages, ${communityPicks.length} community threads${composio ? ", and Composio's toolkit page" : ""}`);
