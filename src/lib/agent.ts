@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { generateJson, QuotaError } from "./gemini";
+import { generateJson, LIGHT_MODELS, QuotaError } from "./gemini";
 import { probePortal } from "./probe";
 import { Guide, type GuideRecord, type Probe, type Source } from "./schema";
 import { getRun, saveRun } from "./store";
@@ -17,7 +17,7 @@ const Identity = z.object({
   developerPortal: z.string().nullable().describe("URL where developers create/register apps, if visible in results"),
   officialDomains: z
     .array(z.string())
-    .describe("Domains hosting the provider's OFFICIAL docs, e.g. ['calendly.com']. Include docs hosted elsewhere by the owner, e.g. LinkedIn's API docs are on learn.microsoft.com, so include 'learn.microsoft.com'."),
+    .describe("Domains hosting the provider's OFFICIAL docs, e.g. ['calendly.com']. Include docs hosted by the owner or parent company on other domains, e.g. LinkedIn's API docs are on learn.microsoft.com; WhatsApp and Instagram API docs are on developers.facebook.com."),
   docUrls: z.array(z.string()).describe("Up to 5 result URLs from the provider's own docs most relevant to creating an OAuth app, scopes, and app review/verification. Only URLs that appear in the results."),
   authGuess: z.enum(["oauth2", "oauth1", "api_key_only", "oauth2_and_api_key", "unknown"]),
   interpretation: z.string().nullable().describe("If the input was ambiguous or misspelled, which product you picked and why. Else null."),
@@ -47,26 +47,38 @@ async function identify(ctx: Ctx, input: string) {
 Search results:
 ${hitsBlock(hits)}`,
     Identity,
+    LIGHT_MODELS,
   );
   // Only trust URLs the search actually returned on the provider's own domains.
-  const official = new Set(id.officialDomains.map((d) => rootDomain(d.replace(/^www\./, ""))));
+  const roots = new Set(id.officialDomains.map((d) => rootDomain(d.replace(/^www\./, ""))));
+  // Providers move docs to new domains (Slack -> docs.slack.dev); also accept hosts with the brand as a whole label.
+  const brand = id.appName.toLowerCase().split(/\s+/)[0].replace(/[^a-z0-9]/g, "");
+  const official = (url: string) => {
+    const host = hostOf(url);
+    // Issues, forums and Q&A on the provider's own domain are users talking, not the provider.
+    if (/\/(issues|discussions|questions|t)\//i.test(new URL(url).pathname)) return false;
+    if (/^(community|forum|forums|discuss|devforum)\./.test(host)) return false;
+    return roots.has(rootDomain(host)) || (brand.length >= 4 && host.split(".").slice(0, -1).includes(brand));
+  };
   const fromHits = new Set(hits.map((h) => h.url));
-  id.docUrls = id.docUrls.filter((u) => fromHits.has(u) && official.has(rootDomain(hostOf(u))));
-  if (!id.docUrls.length) id.docUrls = hits.filter((h) => official.has(rootDomain(hostOf(h.url)))).slice(0, 3).map((h) => h.url);
+  id.docUrls = id.docUrls.filter((u) => fromHits.has(u) && official(u));
+  if (!id.docUrls.length) id.docUrls = hits.filter((h) => official(h.url)).slice(0, 3).map((h) => h.url);
   return { id, official };
 }
 
-async function research(ctx: Ctx, appName: string, official: Set<string>, docUrls: string[], composioSlug: string) {
-  const [policyHits, communityHits, composio] = await Promise.all([
+async function research(ctx: Ctx, appName: string, official: (url: string) => boolean, docUrls: string[], composioSlug: string) {
+  const [policyHits, distHits, communityHits, composio] = await Promise.all([
     search(`${appName} OAuth scopes app review verification publish production requirements`, 8),
+    search(`${appName} OAuth app distribute to other users workspaces public distribution production mode`, 6),
     search(`${appName} OAuth app approval review how long rejected developers`, 8),
     fetchComposio(composioSlug),
   ]);
-  ctx.searches += 2;
+  ctx.searches += 3;
+  const officialHits = [...policyHits, ...distHits];
 
-  const officialUrls = [...new Set([...docUrls, ...policyHits.filter((h) => official.has(rootDomain(hostOf(h.url)))).map((h) => h.url)])].slice(0, MAX_OFFICIAL);
+  const officialUrls = [...new Set([...docUrls, ...officialHits.filter((h) => official(h.url)).map((h) => h.url)])].slice(0, MAX_OFFICIAL);
   const communityPicks = communityHits
-    .filter((h) => !official.has(rootDomain(hostOf(h.url))) && !hostOf(h.url).endsWith("composio.dev"))
+    .filter((h) => !official(h.url) && !hostOf(h.url).endsWith("composio.dev"))
     .slice(0, MAX_COMMUNITY);
 
   await log(ctx, "research", `Reading ${officialUrls.length} official pages, ${communityPicks.length} community threads${composio ? ", and Composio's toolkit page" : ""}`);
@@ -78,7 +90,7 @@ async function research(ctx: Ctx, appName: string, official: Set<string>, docUrl
   const add = (url: string, title: string, kind: Source["kind"], text: string) =>
     sources.push({ id: `S${sources.length + 1}`, url, title, kind, fetchedAt: now, text: text.slice(0, SOURCE_CHARS) });
 
-  for (const u of officialUrls) if (pages.get(u)) add(u, policyHits.find((h) => h.url === u)?.title ?? u, "official", pages.get(u)!);
+  for (const u of officialUrls) if (pages.get(u)) add(u, officialHits.find((h) => h.url === u)?.title ?? u, "official", pages.get(u)!);
   // Community pages often block extraction; the search snippet is still real text from that page.
   for (const h of communityPicks) add(h.url, h.title, "community", pages.get(h.url) ?? h.content);
   if (composio) add(composio.url, `Composio docs: ${appName} toolkit`, "composio", composio.text);
@@ -119,7 +131,8 @@ Write the guide ONLY from the sources below. Rules that matter more than polish:
 - who="you" for anything needing a human: consent clicks, identity/business verification, legal pages, payment, review videos, partner applications. who="agent" for things a coding agent can do (writing config, registering redirect URIs via API/manifest, code).
 - Composio specifics: if the Composio source says managed OAuth is available, say developers can start with it and when they'd need their own app. The redirect URI to register must exactly match the oauth_redirect_uri in the Composio auth config; quote the Composio source for the URL.
 - Difficulty: easy = minutes, no review; medium = some review or paperwork, days; hard = verification/security assessment, weeks; gated = partner/approval that may be refused.
-- Separate testStage (you + test users) from goLive (real users, other orgs, marketplace).
+- Separate testStage (you + test users) from goLive (real users outside your own account/org).
+- goLive must start with the CHEAPEST path to real users (e.g. unlisted public distribution, switching an app to live/production mode). Treat marketplace/app-directory LISTING as a separate, optional step and say it is optional if the sources show users can install without it. The verdict difficulty reflects the cheapest path that lets real users connect, not the optional listing; mention the listing's review in topBlocker only if it is actually required.
 - whenItBreaks: include redirect_uri mismatch and "lands on the wrong page after Allow" where relevant, plus provider-specific errors from the sources.
 ${id.interpretation ? `- The input was "${input}"; interpretation: ${id.interpretation}. Put this in app.interpretation.` : ""}
 ${id.authGuess === "api_key_only" ? "- The provider may not support OAuth at all. If the sources confirm API keys only, say so plainly in the verdict, keep stages short, and explain how to get an API key." : ""}
@@ -160,7 +173,7 @@ export async function runAgent(slug: string, input: string): Promise<void> {
     Object.assign(rec, { guide, verify: result, status: "done" });
   } catch (e) {
     rec.status = "failed";
-    rec.error = e instanceof QuotaError ? "The live agent hit its free-tier limit. Try again in a minute, or open a library guide." : (e as Error).message;
+    rec.error = e instanceof QuotaError ? "The free AI models behind the live agent are overloaded or rate-limited right now (this demo runs on free tiers). Try again in a minute, or open a library guide." : (e as Error).message;
   }
   rec.stats = { ms: Date.now() - ctx.t0, searches: ctx.searches, pages: ctx.pages, modelCalls: ctx.modelCalls };
   await saveRun(rec);

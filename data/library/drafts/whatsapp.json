@@ -1,0 +1,432 @@
+{
+  "slug": "whatsapp",
+  "input": "WhatsApp Business Cloud API",
+  "status": "done",
+  "origin": "library",
+  "events": [
+    {
+      "at": "2026-12-06T09:52:07.262Z",
+      "step": "identify",
+      "message": "Looking up \"WhatsApp Business Cloud API\""
+    },
+    {
+      "at": "2026-12-06T09:52:09.124Z",
+      "step": "identify",
+      "message": "WhatsApp Business Cloud API · auth looks like oauth2_and_api_key · portal https://developers.facebook.com"
+    },
+    {
+      "at": "2026-12-06T09:52:13.056Z",
+      "step": "research",
+      "message": "Reading 0 official pages, 3 community threads, and Composio's toolkit page"
+    },
+    {
+      "at": "2026-12-06T09:52:14.052Z",
+      "step": "probe",
+      "message": "Portal reachable"
+    },
+    {
+      "at": "2026-12-06T09:52:14.052Z",
+      "step": "research",
+      "message": "No official docs could be read; the guide will be mostly uncertain"
+    },
+    {
+      "at": "2026-12-06T09:52:14.053Z",
+      "step": "write",
+      "message": "Writing the guide from 5 sources"
+    },
+    {
+      "at": "2026-12-06T09:52:38.901Z",
+      "step": "verify",
+      "message": "Checked 20 claims against the pages: 17 confirmed, 3 marked uncertain"
+    }
+  ],
+  "guide": {
+    "app": {
+      "name": "WhatsApp Business Cloud API",
+      "website": "https://developers.facebook.com",
+      "developerPortal": "https://developers.facebook.com",
+      "authType": "oauth2_and_api_key",
+      "interpretation": "I selected the WhatsApp Business Cloud API (Meta for Developers) as it is the direct integration path for developers and SaaS platforms mentioned in the sources."
+    },
+    "verdict": {
+      "difficulty": "hard",
+      "oneLiner": "You must verify your business with official documents and pass a manual App Review with a screencast to message real users.",
+      "topBlocker": "Mandatory Meta Business Verification requires official documents that exactly match your Business Manager profile details.",
+      "claimIds": [
+        "c1",
+        "c3",
+        "c10"
+      ]
+    },
+    "needOwnApp": {
+      "text": "Composio provides a managed app for testing, but you need your own app for white-labeling, dedicated rate limits, and custom scopes in production.",
+      "claimIds": [
+        "c6",
+        "c5"
+      ]
+    },
+    "permissions": [
+      {
+        "agentDoes": "Send and receive messages with users",
+        "scopes": [
+          "whatsapp_business_messaging"
+        ],
+        "impact": "Requires Advanced Access via App Review, including a screencast and use-case documentation.",
+        "claimIds": [
+          "c3",
+          "c11"
+        ]
+      },
+      {
+        "agentDoes": "Manage message templates and phone numbers",
+        "scopes": [
+          "whatsapp_business_management"
+        ],
+        "impact": "Requires App Review to demonstrate management actions like template creation.",
+        "claimIds": [
+          "c11"
+        ]
+      }
+    ],
+    "testStage": {
+      "yourWork": "1-3 days",
+      "waiting": "10-20 days (less or more)",
+      "steps": [
+        {
+          "title": "Verify Meta Business Manager",
+          "detail": "Submit official business documents (license, utility bill) in the Security Centre. Details must match your profile exactly (labels from docs; not walked).",
+          "who": "you",
+          "link": "https://business.facebook.com/settings/security",
+          "claimIds": [
+            "c1",
+            "c10"
+          ]
+        },
+        {
+          "title": "Create a Business-type App",
+          "detail": "Create a new app in the Meta Developer portal and select the 'Business' app type (labels from docs; not walked).",
+          "who": "you",
+          "link": "https://developers.facebook.com/apps",
+          "claimIds": [
+            "c16"
+          ]
+        },
+        {
+          "title": "Add WhatsApp Product and Register Number",
+          "detail": "Add the WhatsApp product to your app and register a phone number that has never been used on WhatsApp before.",
+          "who": "you",
+          "link": null,
+          "claimIds": [
+            "c2"
+          ]
+        },
+        {
+          "title": "Configure Composio Redirect URI",
+          "detail": "Register the redirect URI https://backend.composio.dev/api/v3/toolkits/auth/callback in your Meta app settings.",
+          "who": "agent",
+          "link": null,
+          "claimIds": [
+            "c5"
+          ]
+        }
+      ],
+      "requirements": [
+        "Verified Meta Business Manager",
+        "Dedicated phone number (new to WhatsApp)",
+        "Publicly accessible privacy policy",
+        "WABA ID"
+      ]
+    },
+    "goLive": {
+      "yourWork": "3 days",
+      "waiting": "10-20 days (less or more)",
+      "steps": [
+        {
+          "title": "Submit for Advanced Access",
+          "detail": "Submit the whatsapp_business_messaging permission for App Review with a written explanation and a screencast showing the full messaging flow.",
+          "who": "you",
+          "link": null,
+          "claimIds": [
+            "c3",
+            "c11"
+          ]
+        },
+        {
+          "title": "Create and Approve Message Templates",
+          "detail": "Submit message templates for review in the WhatsApp Manager; approval typically takes up to 24 hours.",
+          "who": "you",
+          "link": null,
+          "claimIds": [
+            "c8"
+          ]
+        },
+        {
+          "title": "Generate Permanent System User Token",
+          "detail": "Create a permanent System User token in Business Manager with messaging scopes for production use.",
+          "who": "you",
+          "link": null,
+          "claimIds": [
+            "c17"
+          ]
+        }
+      ],
+      "requirements": [
+        "Approved App Review for Advanced Access",
+        "Approved message templates",
+        "Permanent System User token",
+        "Documented user opt-in flow"
+      ]
+    },
+    "whenItBreaks": [
+      {
+        "symptom": "Error 368 or 131031",
+        "meaning": "The WhatsApp Business Account is restricted or disabled for a policy violation.",
+        "fix": "Check Business Support Home for the specific violation and request a review.",
+        "claimIds": [
+          "c13",
+          "c19"
+        ]
+      },
+      {
+        "symptom": "redirect_uri_mismatch",
+        "meaning": "The URI in Meta settings does not match the URI in Composio auth config.",
+        "fix": "Ensure both Meta and Composio are set to https://backend.composio.dev/api/v3/toolkits/auth/callback.",
+        "claimIds": [
+          "c20"
+        ]
+      },
+      {
+        "symptom": "Messages not delivered outside 24 hours",
+        "meaning": "You are attempting to send a standard message outside the 24-hour customer service window.",
+        "fix": "Use an approved message template for communications outside the 24-hour window.",
+        "claimIds": [
+          "c14"
+        ]
+      }
+    ],
+    "roundTrip": [
+      "Verify Business Manager status is 'Verified'",
+      "Connect account via Composio OAuth flow",
+      "Confirm WABA ID is correctly mapped",
+      "Send a test template message to a verified number",
+      "Verify 'delivered' status in webhooks"
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "text": "Meta Business Verification is mandatory before any WhatsApp API access is granted.",
+        "label": "uncertain",
+        "sourceId": "S1",
+        "quote": "Meta Business Verification is mandatory before any WhatsApp API access is granted. Business documents must match Business Info exactly.",
+        "note": "Verifier: quote not found on https://singhamandeep.com/how-to-get-whatsapp-business-api-approval"
+      },
+      {
+        "id": "c2",
+        "text": "The phone number must be completely new to WhatsApp and not previously registered.",
+        "label": "community",
+        "sourceId": "S1",
+        "quote": "The number must be completely new to WhatsApp — a number previously used on any WhatsApp product (even briefly) fails at this step and cannot be reused."
+      },
+      {
+        "id": "c3",
+        "text": "Advanced Access for SaaS platforms requires a separate Meta App Review submission.",
+        "label": "community",
+        "sourceId": "S1",
+        "quote": "Advanced Access — required for SaaS platforms and high-volume use cases — requires a separate Meta App Review submission with screencasts, use-case documentation, and data handling details."
+      },
+      {
+        "id": "c4",
+        "text": "Meta's review for Advanced Access typically takes 10 to 20 days.",
+        "label": "community",
+        "sourceId": "S1",
+        "quote": "Then Meta’s review takes 10–20 days (less or more). Each rejection and resubmission adds a full new cycle."
+      },
+      {
+        "id": "c5",
+        "text": "The redirect URI must match the Composio auth configuration exactly.",
+        "label": "sourced",
+        "sourceId": "S5",
+        "quote": "The redirect URI in your OAuth app must exactly match oauth_redirect_uri in your Composio auth config. Some toolkit defaults still use https://backend.composio.dev/api/v1/auth-apps/add"
+      },
+      {
+        "id": "c6",
+        "text": "Composio provides a managed OAuth option for WhatsApp.",
+        "label": "sourced",
+        "sourceId": "S4",
+        "quote": "Composio-managed OAuth available? Yes"
+      },
+      {
+        "id": "c7",
+        "text": "A WABA ID is required to identify the business account for the API.",
+        "label": "sourced",
+        "sourceId": "S4",
+        "quote": "The WABA ID, or WhatsApp Business Account ID, is required because the WhatsApp Business API needs it to identify the business account."
+      },
+      {
+        "id": "c8",
+        "text": "Template approval decisions take up to 24 hours.",
+        "label": "uncertain",
+        "sourceId": "S2",
+        "quote": "Meta states up to 24 hours for an approval decision. Neither figure means the entire integration will be ready within that time.",
+        "note": "Verifier: quote not found on https://creativomarketingdigital.com/en/blog/whatsapp-business-api-meta-cuanto-tarda-aprobacion"
+      },
+      {
+        "id": "c9",
+        "text": "Meta publishes an average of 24 hours for App Review, though it is not guaranteed.",
+        "label": "community",
+        "sourceId": "S2",
+        "quote": "Meta publishes an average of approximately 24 hours, not a guaranteed deadline."
+      },
+      {
+        "id": "c10",
+        "text": "Business Manager verification takes 10 to 20 days on a clean submission.",
+        "label": "community",
+        "sourceId": "S1",
+        "quote": "Business Manager verification 10–20 days (less or more) on a clean first submission. Rejected and incorrectly resubmitted cases can take weeks."
+      },
+      {
+        "id": "c11",
+        "text": "App Review requires a written explanation and a separate screen recording.",
+        "label": "community",
+        "sourceId": "S2",
+        "quote": "Meta requires a written explanation and a separate screen recording for each requested permission. The demonstration must show the actual action."
+      },
+      {
+        "id": "c12",
+        "text": "The privacy policy must explicitly mention WhatsApp messaging data.",
+        "label": "community",
+        "sourceId": "S1",
+        "quote": "A publicly accessible privacy policy that explicitly mentions WhatsApp messaging data collection and use"
+      },
+      {
+        "id": "c13",
+        "text": "Error codes 368 or 131031 indicate account restrictions for policy violations.",
+        "label": "community",
+        "sourceId": "S3",
+        "quote": "error 368 or 131031 means the WhatsApp Business Account is restricted or disabled for a policy violation."
+      },
+      {
+        "id": "c14",
+        "text": "WhatsApp enforces a 24-hour customer service window for standard messages.",
+        "label": "sourced",
+        "sourceId": "S4",
+        "quote": "WhatsApp has a 24-hour customer service window. Recipients only receive messages within 24 hours of their last message to you."
+      },
+      {
+        "id": "c15",
+        "text": "Direct developers accessing only their own data do not require App Review.",
+        "label": "community",
+        "sourceId": "S2",
+        "quote": "Meta defines a direct developer as someone whose app accesses only their own business data. Its WhatsApp permissions documentation states that this use does not require App Review"
+      },
+      {
+        "id": "c16",
+        "text": "A Business-type app is required for the WhatsApp product setup.",
+        "label": "community",
+        "sourceId": "S1",
+        "quote": "A Business-type app is required, linked to your verified Business Manager. The wrong app type (Consumer instead of Business) or a missing BM link blocks"
+      },
+      {
+        "id": "c17",
+        "text": "Production use requires a permanent System User token with correct scopes.",
+        "label": "community",
+        "sourceId": "S1",
+        "quote": "Production use requires a permanent System User token with the whatsapp_business_messaging permission scope assigned correctly. Skipping this step is one of the most common reasons"
+      },
+      {
+        "id": "c18",
+        "text": "Meta requires a real opt-in for messaging approval.",
+        "label": "uncertain",
+        "sourceId": "S1",
+        "quote": "Meta will not approve messaging without a real opt-in, and our WhatsApp Business API opt-in requirements guide shows what counts as valid consent",
+        "note": "Verifier: quote not found on https://singhamandeep.com/how-to-get-whatsapp-business-api-approval"
+      },
+      {
+        "id": "c19",
+        "text": "Policy violations can be appealed in Business Support Home.",
+        "label": "community",
+        "sourceId": "S3",
+        "quote": "Policy violations after approval are handled in Business Support Home, where you can request a review; decisions typically take 24 to 48 hours."
+      },
+      {
+        "id": "c20",
+        "text": "Redirect URI mismatches can be avoided by setting the URL explicitly in both places.",
+        "label": "sourced",
+        "sourceId": "S5",
+        "quote": "To use the URL above, set it explicitly in both places to avoid redirect_uri_mismatch errors."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://singhamandeep.com/how-to-get-whatsapp-business-api-approval",
+      "title": "How To Get WhatsApp Business API Approval: The Powerful 2026 Guide",
+      "kind": "community",
+      "fetchedAt": "2026-12-06T09:52:13.695Z"
+    },
+    {
+      "id": "S2",
+      "url": "https://creativomarketingdigital.com/en/blog/whatsapp-business-api-meta-cuanto-tarda-aprobacion",
+      "title": "WhatsApp Business API approval: timelines and requirements | MD Estudio Creativo",
+      "kind": "community",
+      "fetchedAt": "2026-12-06T09:52:13.695Z"
+    },
+    {
+      "id": "S3",
+      "url": "https://theautomate.ai/blog/whatsapp-business-account-review",
+      "title": "WhatsApp Business Account Review: Pending, Approved, Rejected (2026)",
+      "kind": "community",
+      "fetchedAt": "2026-12-06T09:52:13.695Z"
+    },
+    {
+      "id": "S4",
+      "url": "https://docs.composio.dev/toolkits/whatsapp.md",
+      "title": "Composio docs: WhatsApp Business Cloud API toolkit",
+      "kind": "composio",
+      "fetchedAt": "2026-12-06T09:52:13.695Z"
+    },
+    {
+      "id": "S5",
+      "url": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs.md",
+      "title": "Composio docs: custom auth configs",
+      "kind": "composio",
+      "fetchedAt": "2026-12-06T09:52:13.695Z"
+    }
+  ],
+  "probe": {
+    "url": "https://developers.facebook.com",
+    "ok": true,
+    "status": 200,
+    "finalUrl": "https://developers.facebook.com/",
+    "loginWall": false,
+    "signals": []
+  },
+  "verify": {
+    "checked": 20,
+    "confirmed": 17,
+    "downgraded": [
+      {
+        "id": "c1",
+        "reason": "quote not found on https://singhamandeep.com/how-to-get-whatsapp-business-api-approval"
+      },
+      {
+        "id": "c8",
+        "reason": "quote not found on https://creativomarketingdigital.com/en/blog/whatsapp-business-api-meta-cuanto-tarda-aprobacion"
+      },
+      {
+        "id": "c18",
+        "reason": "quote not found on https://singhamandeep.com/how-to-get-whatsapp-business-api-approval"
+      }
+    ]
+  },
+  "error": null,
+  "createdAt": "2026-12-06T09:42:52.127Z",
+  "updatedAt": "2026-12-06T09:52:38.902Z",
+  "stats": {
+    "ms": 31640,
+    "searches": 4,
+    "pages": 3,
+    "modelCalls": 2
+  }
+}
