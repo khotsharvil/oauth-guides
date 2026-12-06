@@ -78,7 +78,8 @@ async function research(ctx: Ctx, appName: string, official: (url: string) => bo
 
   const officialUrls = [...new Set([...docUrls, ...officialHits.filter((h) => official(h.url)).map((h) => h.url)])].slice(0, MAX_OFFICIAL);
   const communityPicks = communityHits
-    .filter((h) => !official(h.url) && !hostOf(h.url).endsWith("composio.dev"))
+    // Skip Composio (read separately) and demo-hosting sites, which are often other AI-generated guides: citing them is circular.
+    .filter((h) => !official(h.url) && !/(composio\.dev|vercel\.app|netlify\.app|github\.io|pages\.dev)$/.test(hostOf(h.url)))
     .slice(0, MAX_COMMUNITY);
 
   await log(ctx, "research", `Reading ${officialUrls.length} official pages, ${communityPicks.length} community threads${composio ? ", and Composio's toolkit page" : ""}`);

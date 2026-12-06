@@ -17,3 +17,17 @@ Library guides are drafted by the same agent the live site uses, then checked by
 **Added from the walk (labelled Tested):** bot tokens only see channels they're invited to; no warning when adding conversation-reading scopes; the IP allowlist breaks calls from Composio; the consent screen shows plain-language groups, not scope names; a redirect URL is required before distribution or token rotation.
 
 **Couldn't verify:** whether non-Marketplace apps get lower rate limits on reading message history. Composio's docs mention lower limits for its *legacy managed* app only.
+
+## GitHub (6 Dec 2026, walked by hand)
+
+| # | Agent's draft said | What we found | Evidence | Change |
+|---|---|---|---|---|
+| 1 | 9 claims backed by "community" source `ai-agent-to-setup-integration.vercel.app` | That site is another AI-generated guide, so citing it is circular. One of its claims ("token expiration is enabled by default") isn't what the form showed | Draft sources; walk step 2 | All 9 downgraded to Uncertain. **Agent fix:** demo-hosting domains (vercel.app, netlify.app, github.io, pages.dev) are no longer used as community sources |
+| 2 | (first draft) Two random GitHub **issues** counted as official docs | They're on github.com but written by users | Draft sources | **Agent fix:** issues, discussions and forum pages are never "official" |
+| 3 | "Enter the Authorization callback URL" | The live form says **Redirect URIs** (up to 10) plus a wildcard checkbox. GitHub's docs and Composio's GitHub docs both still say "Authorization callback URL" | Walk step 2; docs.github.com; docs.composio.dev/toolkits/github.md | Step uses the live label and explains the old one |
+| 4 | Org approval backed only by the AI site | Confirmed in GitHub's docs; restrictions are **on by default for new orgs** | docs.github.com: about OAuth app access restrictions | Re-sourced to the official page; became the top blocker |
+| 5 | Not mentioned | GitHub's docs: from **5 Jan 2027**, new OAuth apps only support expiring user tokens | docs.github.com: creating an OAuth app | Added to go-live as "plan for refresh tokens" |
+| 6 | "10–15 minutes" | About 3 minutes | Walk | Corrected |
+| 7 | Go-live requirement "Privacy policy URL" | The form has no privacy policy field; there's no go-live step at all | Walk | Removed |
+
+**Couldn't verify:** whether Composio's GitHub auth config handles refresh tokens if "Expire user access tokens" is on.

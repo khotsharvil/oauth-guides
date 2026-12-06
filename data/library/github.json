@@ -1,0 +1,595 @@
+{
+  "slug": "github",
+  "input": "GitHub",
+  "status": "done",
+  "origin": "library",
+  "events": [
+    {
+      "at": "2026-12-06T09:51:18.359Z",
+      "step": "identify",
+      "message": "Looking up \"GitHub\""
+    },
+    {
+      "at": "2026-12-06T09:51:20.980Z",
+      "step": "identify",
+      "message": "GitHub · auth looks like oauth2 · portal https://github.com/settings/developers"
+    },
+    {
+      "at": "2026-12-06T09:51:23.355Z",
+      "step": "research",
+      "message": "Reading 6 official pages, 3 community threads, and Composio's toolkit page"
+    },
+    {
+      "at": "2026-12-06T09:51:24.623Z",
+      "step": "probe",
+      "message": "Portal reachable, login required"
+    },
+    {
+      "at": "2026-12-06T09:51:24.624Z",
+      "step": "write",
+      "message": "Writing the guide from 10 sources"
+    },
+    {
+      "at": "2026-12-06T09:52:07.257Z",
+      "step": "verify",
+      "message": "Checked 25 claims against the pages: 17 confirmed, 8 marked uncertain"
+    }
+  ],
+  "guide": {
+    "app": {
+      "name": "GitHub",
+      "website": "https://github.com",
+      "developerPortal": "https://github.com/settings/developers",
+      "authType": "oauth2",
+      "interpretation": "GitHub OAuth Apps were selected over GitHub Apps as they are the simplest fit for Composio's standard OAuth2 configuration."
+    },
+    "verdict": {
+      "difficulty": "easy",
+      "oneLiner": "About 3 minutes to a working OAuth app, with no review, and any GitHub user can authorize it right away. The catch is on your users' side: organizations usually require an owner to approve your app before it can see company repos.",
+      "topBlocker": "Organization OAuth app access restrictions (on by default for new orgs): your user's org owner must approve the app before it can reach org repositories.",
+      "claimIds": [
+        "t1",
+        "s1",
+        "s2"
+      ]
+    },
+    "needOwnApp": {
+      "text": "Composio offers a managed GitHub app, so you can start without registering anything. Register your own when you want your name on the consent screen, your own scopes and credential rotation, or production control. Composio also supports bring-your-own GitHub Apps, but users must install the GitHub App separately; Composio doesn't provide the install link yet.",
+      "claimIds": [
+        "c5",
+        "c18"
+      ]
+    },
+    "permissions": [
+      {
+        "agentDoes": "Access code and repository data",
+        "scopes": [
+          "repo"
+        ],
+        "impact": "Grants full access to public and private repositories and may require organization owner approval.",
+        "claimIds": [
+          "c8",
+          "c19"
+        ]
+      },
+      {
+        "agentDoes": "Access user profile and email",
+        "scopes": [
+          "read:user",
+          "user:email"
+        ],
+        "impact": "Grants access to read profile data and email addresses with minimal friction.",
+        "claimIds": [
+          "c11",
+          "c19"
+        ]
+      }
+    ],
+    "testStage": {
+      "yourWork": "about 3 minutes",
+      "waiting": "none",
+      "steps": [
+        {
+          "title": "Open the OAuth app form",
+          "detail": "Profile picture → Settings → Developer settings (bottom of the sidebar) → OAuth Apps → New OAuth App (or Register a new application if it's your first).",
+          "who": "you",
+          "link": "https://github.com/settings/applications/new",
+          "claimIds": [
+            "t1"
+          ]
+        },
+        {
+          "title": "Fill in the 4 fields",
+          "detail": "Application name (shown on the consent screen), Homepage URL, optional description, and Redirect URIs = the oauth_redirect_uri from your Composio auth config (Composio's GitHub docs give https://backend.composio.dev/api/v1/auth-apps/add). Older docs, including GitHub's and Composio's, call this field 'Authorization callback URL'; it's the same thing. These fields are public: no secrets or internal URLs.",
+          "who": "agent",
+          "link": null,
+          "claimIds": [
+            "t2",
+            "c6",
+            "c21"
+          ]
+        },
+        {
+          "title": "Leave the three checkboxes off",
+          "detail": "Allow wildcard matching: off (Composio's URL is fixed). Enable Device Flow: off (the browser flow doesn't need it). Expire user access tokens: see the note on 5 January 2027 below before deciding.",
+          "who": "agent",
+          "link": null,
+          "claimIds": [
+            "t4",
+            "s3"
+          ]
+        },
+        {
+          "title": "Register, then generate the client secret",
+          "detail": "Click Register application. The Client ID is shown at once, but there's no secret until you generate one. Copy it immediately and paste the Client ID + secret into Composio's GitHub auth config.",
+          "who": "you",
+          "link": null,
+          "claimIds": [
+            "t3"
+          ]
+        }
+      ],
+      "requirements": [
+        "A GitHub account (personal, or an organization you administer)"
+      ]
+    },
+    "goLive": {
+      "yourWork": "none: the same app works for every GitHub user",
+      "waiting": "none from GitHub; organization owner approval on your users' side",
+      "steps": [
+        {
+          "title": "Nothing to submit",
+          "detail": "There is no GitHub review for OAuth apps. Any user can click Authorize. A GitHub Marketplace listing is optional and only for discovery.",
+          "who": "agent",
+          "link": null,
+          "claimIds": [
+            "t5"
+          ]
+        },
+        {
+          "title": "Tell users about organization approval",
+          "detail": "If a user's organization has OAuth app access restrictions (the default for new orgs), your app can't see its repos until an owner approves it. Add a line to your connect screen: 'Using a company GitHub org? Ask an owner to approve this app.'",
+          "who": "you",
+          "link": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
+          "claimIds": [
+            "s1",
+            "s2"
+          ]
+        },
+        {
+          "title": "Plan for expiring tokens",
+          "detail": "From 5 January 2027, newly registered OAuth apps will only support expiring user access tokens, so your integration must handle refresh tokens. Check that your Composio GitHub auth config handles refresh before relying on it (not verified here).",
+          "who": "agent",
+          "link": null,
+          "claimIds": [
+            "s3"
+          ]
+        }
+      ],
+      "requirements": []
+    },
+    "whenItBreaks": [
+      {
+        "symptom": "redirect_uri_mismatch",
+        "meaning": "The redirect_uri does not match the registered callback URL.",
+        "fix": "Copy the exact redirect URI from Composio into the GitHub app settings.",
+        "claimIds": [
+          "c14"
+        ]
+      },
+      {
+        "symptom": "Missing organization repositories",
+        "meaning": "The organization restricts OAuth apps by default.",
+        "fix": "The user must request access via Authorized OAuth Apps and an owner must approve.",
+        "claimIds": [
+          "c8"
+        ]
+      },
+      {
+        "symptom": "User connected, but your agent can't see their company repositories",
+        "meaning": "The organization restricts OAuth app access and an owner hasn't approved your app.",
+        "fix": "The user requests approval (or an owner approves it under the org's third-party access settings), then reconnects.",
+        "claimIds": [
+          "s1"
+        ]
+      }
+    ],
+    "roundTrip": [
+      "Start a GitHub connection from Composio; the consent screen should show your app's name and the scopes you asked for.",
+      "Click Authorize; you should land back on your app, not an error (a redirect URI mismatch shows up here).",
+      "Make one real call, e.g. get the authenticated user.",
+      "If your users work in organizations, test with an org that has access restrictions on, and confirm what happens before and after owner approval."
+    ],
+    "claims": [
+      {
+        "id": "t1",
+        "text": "From Developer settings to a Client ID took about 3 minutes: a short form, no review, no waiting.",
+        "label": "tested",
+        "sourceId": null,
+        "quote": null,
+        "note": "Walked by hand on 6 Dec 2026; see walks/github/walk-log.md in the repo."
+      },
+      {
+        "id": "t2",
+        "text": "The form's redirect field is now labelled 'Redirect URIs' (up to 10), with an 'Allow wildcard matching' checkbox. GitHub's own docs and Composio's GitHub docs still call it 'Authorization callback URL'.",
+        "label": "tested",
+        "sourceId": null,
+        "quote": null,
+        "note": "Walked by hand on 6 Dec 2026; see walks/github/walk-log.md in the repo."
+      },
+      {
+        "id": "t3",
+        "text": "After registering, there is no client secret until you click to generate one; the Client ID is shown straight away.",
+        "label": "tested",
+        "sourceId": null,
+        "quote": null,
+        "note": "Walked by hand on 6 Dec 2026; see walks/github/walk-log.md in the repo."
+      },
+      {
+        "id": "t4",
+        "text": "The registration form has an 'Expire user access tokens' checkbox, which issues a refresh_token.",
+        "label": "tested",
+        "sourceId": null,
+        "quote": null,
+        "note": "Walked by hand on 6 Dec 2026; see walks/github/walk-log.md in the repo."
+      },
+      {
+        "id": "t5",
+        "text": "The new app page offers an optional GitHub Marketplace listing; users can authorize the app without it.",
+        "label": "tested",
+        "sourceId": null,
+        "quote": null,
+        "note": "Walked by hand on 6 Dec 2026; see walks/github/walk-log.md in the repo."
+      },
+      {
+        "id": "s1",
+        "text": "When an organization has OAuth app access restrictions on, members can't authorize OAuth apps to its resources without owner approval.",
+        "label": "sourced",
+        "sourceId": "S11",
+        "quote": "When OAuth app access restrictions are enabled, organization members and outside collaborators cannot authorize OAuth app access to organization resources.",
+        "note": null
+      },
+      {
+        "id": "s2",
+        "text": "New organizations have OAuth app access restrictions on by default.",
+        "label": "sourced",
+        "sourceId": "S11",
+        "quote": "When you create a new organization, OAuth app access restrictions are enabled by default.",
+        "note": null
+      },
+      {
+        "id": "s3",
+        "text": "From 5 January 2027, newly registered OAuth apps on GitHub.com will only support expiring user access tokens.",
+        "label": "sourced",
+        "sourceId": "S1",
+        "quote": "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens.",
+        "note": null
+      },
+      {
+        "id": "c1",
+        "text": "GitHub Apps use fine-grained permissions and short-lived tokens compared to OAuth apps.",
+        "label": "sourced",
+        "sourceId": "S1",
+        "quote": "GitHub Apps use fine-grained permissions, give the user more control over which repositories the app can access, and use short-lived tokens."
+      },
+      {
+        "id": "c2",
+        "text": "A user or organization is limited to 100 OAuth apps.",
+        "label": "sourced",
+        "sourceId": "S1",
+        "quote": "A user or organization can own up to 100 OAuth apps."
+      },
+      {
+        "id": "c3",
+        "text": "The developer settings are accessed through the user profile settings menu.",
+        "label": "sourced",
+        "sourceId": "S1",
+        "quote": "In the upper-right corner of any page on GitHub, click your profile picture, then click Settings."
+      },
+      {
+        "id": "c4",
+        "text": "The callback URL is critical for returning the user to the application after authentication.",
+        "label": "sourced",
+        "sourceId": "S5",
+        "quote": "It's the callback URL that GitHub returns the user to after successful authentication."
+      },
+      {
+        "id": "c5",
+        "text": "Composio provides a managed OAuth option for GitHub.",
+        "label": "uncertain",
+        "sourceId": "S8",
+        "quote": "Composio offers managed GitHub auth, so you can connect accounts with no app of your own.",
+        "note": "Hand check: the only source was another AI-generated guide site, so this is not evidence."
+      },
+      {
+        "id": "c6",
+        "text": "The Composio redirect URI must match the GitHub callback URL exactly.",
+        "label": "sourced",
+        "sourceId": "S9",
+        "quote": "Authorization callback URL: https://backend.composio.dev/api/v1/auth-apps/add. It must exactly match the oauth_redirect_uri field in your Composio auth config."
+      },
+      {
+        "id": "c7",
+        "text": "GitHub does not require a review process for registering OAuth apps.",
+        "label": "uncertain",
+        "sourceId": "S8",
+        "quote": "There is no verification or approval step from GitHub.",
+        "note": "Hand check: the only source was another AI-generated guide site, so this is not evidence."
+      },
+      {
+        "id": "c8",
+        "text": "Organization owners must approve OAuth apps for members to access organization repositories.",
+        "label": "uncertain",
+        "sourceId": "S8",
+        "quote": "New orgs restrict OAuth Apps by default, so members can't grant access to org repos until an owner approves.",
+        "note": "Hand check: the only source was another AI-generated guide site, so this is not evidence."
+      },
+      {
+        "id": "c9",
+        "text": "Marketplace reviews typically take one to three weeks.",
+        "label": "uncertain",
+        "sourceId": "S6",
+        "quote": "GitHub's review process for apps submitted to the GitHub Marketplace typically takes: 1–3 weeks, depending on the complexity of your app.",
+        "note": "Verifier: quote not found on https://github.com/orgs/community/discussions/169005"
+      },
+      {
+        "id": "c10",
+        "text": "Token expiration is enabled by default for new OAuth apps.",
+        "label": "uncertain",
+        "sourceId": "S8",
+        "quote": "Expire user access tokens is checked by default on new OAuth Apps.",
+        "note": "Hand check: the only source was another AI-generated guide site, so this is not evidence."
+      },
+      {
+        "id": "c11",
+        "text": "Users have the ability to reduce the scopes granted during authorization.",
+        "label": "sourced",
+        "sourceId": "S3",
+        "quote": "Users can edit their scopes, effectively granting your application less access than you originally requested."
+      },
+      {
+        "id": "c12",
+        "text": "The X-OAuth-Scopes header identifies the scopes authorized for a token.",
+        "label": "uncertain",
+        "sourceId": "S3",
+        "quote": "Check headers to see what OAuth scopes you have, and what the API action accepts: X-OAuth-Scopes lists the scopes your token has authorized.",
+        "note": "Verifier: quote not found on https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps?source=-----fbaa2765d94f---------------------------------------"
+      },
+      {
+        "id": "c13",
+        "text": "Client secrets are only displayed once upon generation.",
+        "label": "uncertain",
+        "sourceId": "S8",
+        "quote": "GitHub shows the secret once. Store it in a secret manager.",
+        "note": "Hand check: the only source was another AI-generated guide site, so this is not evidence."
+      },
+      {
+        "id": "c14",
+        "text": "A mismatch in the redirect URI will cause an authorization error.",
+        "label": "uncertain",
+        "sourceId": "S8",
+        "quote": "The redirect_uri MUST match the registered callback URL for this application.",
+        "note": "Hand check: the only source was another AI-generated guide site, so this is not evidence."
+      },
+      {
+        "id": "c15",
+        "text": "Incorrect client credentials require re-copying the ID and secret.",
+        "label": "uncertain",
+        "sourceId": "S8",
+        "quote": "The client_id and/or client_secret passed are incorrect. Re-copy the Client ID and generate a new client secret; paste both into Composio.",
+        "note": "Hand check: the only source was another AI-generated guide site, so this is not evidence."
+      },
+      {
+        "id": "c16",
+        "text": "Users must have a verified primary email to authorize some apps.",
+        "label": "uncertain",
+        "sourceId": "S8",
+        "quote": "The user must have a verified primary email. Ask the user to verify their primary email on GitHub, then retry.",
+        "note": "Hand check: the only source was another AI-generated guide site, so this is not evidence."
+      },
+      {
+        "id": "c17",
+        "text": "Application suspension requires contacting GitHub support.",
+        "label": "uncertain",
+        "sourceId": "S8",
+        "quote": "Your application has been suspended. Contact GitHub Support. Check Enable Device Flow in the app settings.",
+        "note": "Hand check: the only source was another AI-generated guide site, so this is not evidence."
+      },
+      {
+        "id": "c18",
+        "text": "Custom OAuth apps allow for white-labeling on the consent screen.",
+        "label": "uncertain",
+        "sourceId": "S9",
+        "quote": "Use your own GitHub OAuth App when you want users to see your app's name on the consent screen.",
+        "note": "Verifier: quote not found on https://docs.composio.dev/toolkits/github.md"
+      },
+      {
+        "id": "c19",
+        "text": "The default Composio configuration requests several broad scopes.",
+        "label": "sourced",
+        "sourceId": "S9",
+        "quote": "The default auth config requests repo, user, gist, notifications, project, workflow, and codespace."
+      },
+      {
+        "id": "c20",
+        "text": "New OAuth apps use short-lived tokens and multiple callback URLs.",
+        "label": "uncertain",
+        "sourceId": "S8",
+        "quote": "Since August 2026, new OAuth Apps issue 8-hour tokens with refresh tokens by default and allow up to 10 callback URLs.",
+        "note": "Hand check: the only source was another AI-generated guide site, so this is not evidence."
+      },
+      {
+        "id": "c21",
+        "text": "Sensitive data should be avoided in public app configuration fields.",
+        "label": "sourced",
+        "sourceId": "S1",
+        "quote": "Only use information in your OAuth app that you consider public. Avoid using sensitive data, such as internal URLs, when creating an OAuth app."
+      },
+      {
+        "id": "c22",
+        "text": "The homepage URL must be the full URL of the app's website.",
+        "label": "uncertain",
+        "sourceId": "S1",
+        "quote": "In Homepage URL, type the full URL to your app's website.",
+        "note": "Verifier: quote not found on https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+      },
+      {
+        "id": "c23",
+        "text": "Apps can be registered under organizations for team management.",
+        "label": "sourced",
+        "sourceId": "S9",
+        "quote": "To keep the app with a team, register it under an organization you can manage apps for."
+      },
+      {
+        "id": "c24",
+        "text": "SAML SSO organizations require an active session for authorization.",
+        "label": "uncertain",
+        "sourceId": "S8",
+        "quote": "For SAML SSO orgs, each user must have an active SSO session when authorizing.",
+        "note": "Hand check: the only source was another AI-generated guide site, so this is not evidence."
+      },
+      {
+        "id": "c25",
+        "text": "GitHub limits the number of active tokens per user and app.",
+        "label": "uncertain",
+        "sourceId": "S8",
+        "quote": "Creating an 11th token for the same user, app, and scope set revokes an older one.",
+        "note": "Hand check: the only source was another AI-generated guide site, so this is not evidence."
+      }
+    ]
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "title": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "kind": "official",
+      "fetchedAt": "2026-12-06T09:51:24.345Z"
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.github.com/en/enterprise-server@2.21/developers/apps/building-oauth-apps/creating-an-oauth-app",
+      "title": "https://docs.github.com/en/enterprise-server@2.21/developers/apps/building-oauth-apps/creating-an-oauth-app",
+      "kind": "official",
+      "fetchedAt": "2026-12-06T09:51:24.345Z"
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps?source=-----fbaa2765d94f---------------------------------------",
+      "title": "Scopes for OAuth apps - GitHub Docs",
+      "kind": "official",
+      "fetchedAt": "2026-12-06T09:51:24.345Z"
+    },
+    {
+      "id": "S4",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+      "title": "Scopes for OAuth apps - GitHub Docs",
+      "kind": "official",
+      "fetchedAt": "2026-12-06T09:51:24.345Z"
+    },
+    {
+      "id": "S5",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authenticating-to-the-rest-api-with-an-oauth-app",
+      "title": "Authenticating to the REST API with an OAuth app - GitHub Docs",
+      "kind": "official",
+      "fetchedAt": "2026-12-06T09:51:24.345Z"
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/orgs/community/discussions/169005",
+      "title": "How long does GitHub take to review an app for publishing? · community · Discussion #169005 · GitHub",
+      "kind": "community",
+      "fetchedAt": "2026-12-06T09:51:24.345Z"
+    },
+    {
+      "id": "S7",
+      "url": "https://devactivity.com/insights/navigating-github-sponsors-approval-a-guide-to-timelines-and-troubleshooting-for-developer-productivity",
+      "title": "GitHub Sponsors Approval Times & Tips | Boost Your Developer Productivity",
+      "kind": "community",
+      "fetchedAt": "2026-12-06T09:51:24.345Z"
+    },
+    {
+      "id": "S8",
+      "url": "https://ai-agent-to-setup-integration.vercel.app/guides/github",
+      "title": "GitHub OAuth app setup · Integration Setup Agent",
+      "kind": "community",
+      "fetchedAt": "2026-12-06T09:51:24.345Z"
+    },
+    {
+      "id": "S9",
+      "url": "https://docs.composio.dev/toolkits/github.md",
+      "title": "Composio docs: GitHub toolkit",
+      "kind": "composio",
+      "fetchedAt": "2026-12-06T09:51:24.345Z"
+    },
+    {
+      "id": "S10",
+      "url": "https://docs.composio.dev/docs/auth-configuration/custom-auth-configs.md",
+      "title": "Composio docs: custom auth configs",
+      "kind": "composio",
+      "fetchedAt": "2026-12-06T09:51:24.345Z"
+    },
+    {
+      "id": "S11",
+      "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
+      "title": "GitHub Docs: About OAuth app access restrictions",
+      "kind": "official",
+      "fetchedAt": "2026-12-06T10:06:49.972Z"
+    }
+  ],
+  "probe": {
+    "url": "https://github.com/settings/developers",
+    "ok": true,
+    "status": 200,
+    "finalUrl": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Fsettings%2Fdevelopers",
+    "loginWall": true,
+    "signals": []
+  },
+  "verify": {
+    "checked": 25,
+    "confirmed": 17,
+    "downgraded": [
+      {
+        "id": "c9",
+        "reason": "quote not found on https://github.com/orgs/community/discussions/169005"
+      },
+      {
+        "id": "c12",
+        "reason": "quote not found on https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps?source=-----fbaa2765d94f---------------------------------------"
+      },
+      {
+        "id": "c14",
+        "reason": "quote not found on https://ai-agent-to-setup-integration.vercel.app/guides/github"
+      },
+      {
+        "id": "c15",
+        "reason": "quote not found on https://ai-agent-to-setup-integration.vercel.app/guides/github"
+      },
+      {
+        "id": "c16",
+        "reason": "quote not found on https://ai-agent-to-setup-integration.vercel.app/guides/github"
+      },
+      {
+        "id": "c17",
+        "reason": "quote not found on https://ai-agent-to-setup-integration.vercel.app/guides/github"
+      },
+      {
+        "id": "c18",
+        "reason": "quote not found on https://docs.composio.dev/toolkits/github.md"
+      },
+      {
+        "id": "c22",
+        "reason": "quote not found on https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+      }
+    ]
+  },
+  "error": null,
+  "createdAt": "2026-12-06T09:40:29.037Z",
+  "updatedAt": "2026-12-06T09:52:07.258Z",
+  "stats": {
+    "ms": 48899,
+    "searches": 4,
+    "pages": 8,
+    "modelCalls": 2
+  }
+}
