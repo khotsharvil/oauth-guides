@@ -10,11 +10,11 @@ const csv = (v: string | undefined, d: string) => (v ?? d).split(",").map((s) =>
 
 export const WRITER_MODELS = csv(
   process.env.WRITER_MODELS,
-  "anthropic:claude-opus-5-5,gemini:gemini-3.5-flash,gemini:gemini-3-flash-preview,gemini:gemini-2.5-flash,gemini:gemini-flash-lite-latest",
+  "anthropic:claude-sonnet-5-5,gemini:gemini-3.5-flash,gemini:gemini-3-flash-preview,gemini:gemini-2.5-flash,gemini:gemini-flash-lite-latest",
 );
 export const LIGHT_MODELS = csv(
   process.env.LIGHT_MODELS,
-  "anthropic:claude-opus-5-5,gemini:gemini-flash-lite-latest,gemini:gemini-2.5-flash-lite,gemini:gemini-2.5-flash",
+  "anthropic:claude-sonnet-5-5,gemini:gemini-flash-lite-latest,gemini:gemini-2.5-flash-lite,gemini:gemini-2.5-flash",
 );
 
 export class BusyError extends Error {}
