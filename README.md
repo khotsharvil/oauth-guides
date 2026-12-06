@@ -4,7 +4,7 @@
 
 Before an agent can act in someone's Gmail, Slack or LinkedIn, its developer needs an OAuth app the provider will approve. Some take five minutes. Some take weeks and a paid security audit. Some may never be approved. This tool tells you which, up front, for any app:
 
-- **A library of 23 apps on one minutes-to-months chart:** 5 checked by hand (GitHub, Slack, Gmail, WhatsApp, LinkedIn, one per difficulty pattern) and 18 written by the live agent (Notion, HubSpot, Salesforce, Google Calendar, Dropbox, Asana, Discord, Airtable, Linear, Figma, Stripe, Zendesk, Trello, Mailchimp, Typeform, Jira, Zoom, Shopify), labelled as such.
+- **A library of 22 apps on one minutes-to-months chart:** 5 checked by hand (GitHub, Slack, Gmail, WhatsApp, LinkedIn, one per difficulty pattern) and 17 written by the live agent (Notion, HubSpot, Salesforce, Google Calendar, Dropbox, Asana, Discord, Airtable, Linear, Figma, Stripe, Zendesk, Trello, Mailchimp, Typeform, Jira, Zoom), labelled as such.
 - **A live agent:** type any app name or URL and it researches, writes and fact-checks a shareable guide in about a minute.
 
 Every guide leads with the **verdict** (difficulty, your work vs. waiting on the provider, top blocker), splits **Get it working** from **Go live**, tags every step **Agent can do** or **You take over**, and labels every claim:
