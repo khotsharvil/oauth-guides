@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import type { Claim, Guide, GuideRecord, Label } from "@/lib/schema";
 import { DifficultyPill, LabelPill, LABEL } from "./badges";
 import { StartForm } from "./StartForm";
+import { Track, TrackAxis } from "./Track";
+import { timeline } from "@/lib/duration";
 
 const STEPS = ["identify", "research", "probe", "write", "verify"];
 
@@ -30,24 +32,36 @@ export function GuideView({ initial }: { initial: GuideRecord }) {
 
   return (
     <article className="space-y-6">
-      <section className="rounded-xl border border-stone-200 bg-white p-5 space-y-4">
+      <section className="rounded-lg border border-[var(--rule)] bg-[var(--card)] p-5 sm:p-7 space-y-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight">{g.app.name}</h1>
-            {g.app.interpretation && <p className="mt-1 text-sm text-amber-800">Interpreted as: {g.app.interpretation}</p>}
+            <h1 className="text-[2rem] font-semibold leading-tight tracking-[-0.02em]">{g.app.name}</h1>
+            {g.app.interpretation && <p className="mt-1 max-w-[70ch] text-sm text-[var(--wait)]">Interpreted as: {g.app.interpretation}</p>}
           </div>
           <DifficultyPill d={g.verdict.difficulty} />
         </div>
-        <p className="text-lg leading-snug">{g.verdict.oneLiner}</p>
-        <div className="grid gap-2 sm:grid-cols-3 text-sm">
-          <Stat title="Get it working" a={g.testStage.yourWork} b={g.testStage.waiting} />
-          <Stat title="Go live" a={g.goLive.yourWork} b={g.goLive.waiting} />
-          <div className="rounded-lg bg-amber-50 p-3">
-            <div className="text-xs font-semibold uppercase text-amber-800">Watch out for</div>
-            <div className="mt-1 text-stone-800">{g.verdict.topBlocker}</div>
+        <p className="max-w-[62ch] text-[1.1875rem] leading-snug">{g.verdict.oneLiner}</p>
+        <div>
+          <TrackAxis />
+          <Track t={timeline(g)} difficulty={g.verdict.difficulty} large />
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-[var(--muted)]">
+            <span className="flex items-center gap-1.5">
+              <span className="size-2.5 rounded-full bg-[var(--ink)]" /> Working for you and test users
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="size-3 rounded-full border-2 border-[var(--go)]" /> Live for real users
+            </span>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-stone-500">
+        <div className="grid gap-px overflow-hidden rounded-md border border-[var(--rule)] bg-[var(--rule)] text-sm sm:grid-cols-3">
+          <Stat title="Get it working" a={g.testStage.yourWork} b={g.testStage.waiting} />
+          <Stat title="Go live" a={g.goLive.yourWork} b={g.goLive.waiting} />
+          <div className="bg-[var(--card)] p-3">
+            <div className="text-sm font-semibold text-[var(--stop)]">Watch out for</div>
+            <div className="mt-1 text-[var(--ink)]">{g.verdict.topBlocker}</div>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-[var(--muted)]">
           {(Object.keys(counts) as Label[])
             .filter((l) => counts[l] > 0)
             .map((l) => (
@@ -66,7 +80,7 @@ export function GuideView({ initial }: { initial: GuideRecord }) {
               setCopied(true);
               setTimeout(() => setCopied(false), 1500);
             }}
-            className="underline hover:text-stone-900"
+            className="underline hover:text-[var(--ink)]"
           >
             {copied ? "Link copied" : "Copy link"}
           </button>
@@ -97,27 +111,27 @@ export function GuideView({ initial }: { initial: GuideRecord }) {
           <Refs ids={g.needOwnApp.claimIds} claims={claims} />
         </Fold>
         <Fold title="Which permissions? What your agent does decides the difficulty" count={g.permissions.length}>
-          <ul className="divide-y divide-stone-100">
+          <ul className="divide-y divide-[var(--rule)]">
             {g.permissions.map((p, i) => (
               <li key={i} className="py-2">
                 <div className="font-medium">{p.agentDoes}</div>
                 <div className="mt-0.5 flex flex-wrap gap-1">
                   {p.scopes.map((s) => (
-                    <code key={s} className="rounded bg-stone-100 px-1.5 py-0.5 text-xs">{s}</code>
+                    <code key={s} className="rounded bg-[var(--paper)] px-1.5 py-0.5 text-xs">{s}</code>
                   ))}
                 </div>
-                <p className="mt-1 text-stone-700">{p.impact}</p>
+                <p className="mt-1 text-[var(--ink)]">{p.impact}</p>
                 <Refs ids={p.claimIds} claims={claims} />
               </li>
             ))}
           </ul>
         </Fold>
         <Fold title="When it breaks" count={g.whenItBreaks.length}>
-          <ul className="divide-y divide-stone-100">
+          <ul className="divide-y divide-[var(--rule)]">
             {g.whenItBreaks.map((w, i) => (
               <li key={i} className="py-2">
                 <div className="font-medium">{w.symptom}</div>
-                <p className="text-stone-600">{w.meaning}</p>
+                <p className="text-[var(--muted)]">{w.meaning}</p>
                 <p className="mt-0.5">
                   <b>Fix:</b> {w.fix}
                 </p>
@@ -143,12 +157,12 @@ export function GuideView({ initial }: { initial: GuideRecord }) {
             ))}
           </ul>
           {rec.verify && (
-            <p className="mt-3 text-xs text-stone-500">
+            <p className="mt-3 text-xs text-[var(--muted)]">
               Code checked {rec.verify.checked} quotes against the pages they came from; {rec.verify.downgraded.length} didn&apos;t match and were marked Uncertain.
             </p>
           )}
           {rec.probe && (
-            <p className="mt-1 text-xs text-stone-500">
+            <p className="mt-1 text-xs text-[var(--muted)]">
               Portal probe (plain fetch, no login) of {rec.probe.url}: {rec.probe.ok ? `HTTP ${rec.probe.status}` : "no response"}
               {rec.probe.loginWall ? ", redirects to login" : ""}
               {rec.probe.signals.length ? `; page mentions ${rec.probe.signals.join(", ")}` : ""}.
@@ -169,13 +183,13 @@ function Progress({ rec }: { rec: GuideRecord }) {
       <ol className="space-y-2">
         {rec.events.map((e, i) => (
           <li key={i} className="flex gap-3 text-sm">
-            <span className="w-20 shrink-0 font-mono text-xs uppercase text-stone-400 pt-0.5">{e.step}</span>
+            <span className="w-20 shrink-0 text-sm capitalize text-[var(--muted)]">{e.step}</span>
             <span>{e.message}</span>
           </li>
         ))}
         {rec.status === "running" && (
-          <li className="flex gap-3 text-sm text-stone-500">
-            <span className="w-20 shrink-0 font-mono text-xs uppercase pt-0.5">{next}</span>
+          <li className="flex gap-3 text-sm text-[var(--muted)]">
+            <span className="w-20 shrink-0 text-sm capitalize">{next}</span>
             <span className="animate-pulse">working…</span>
           </li>
         )}
@@ -188,34 +202,34 @@ function Progress({ rec }: { rec: GuideRecord }) {
           </div>
         </div>
       )}
-      <p className="text-xs text-stone-500">You can share this page now. It fills in when the agent finishes, even if you close the tab.</p>
+      <p className="text-xs text-[var(--muted)]">You can share this page now. It fills in when the agent finishes, even if you close the tab.</p>
     </div>
   );
 }
 
 function Stat({ title, a, b }: { title: string; a: string; b: string }) {
   return (
-    <div className="rounded-lg bg-stone-50 p-3">
-      <div className="text-xs font-semibold uppercase text-stone-500">{title}</div>
+    <div className="bg-[var(--card)] p-3">
+      <div className="text-sm font-semibold">{title}</div>
       <div className="mt-1">
         <b>{a}</b> of your work
       </div>
-      <div className="text-stone-600">Waiting: {b}</div>
+      <div className="text-[var(--muted)]">Waiting: {b}</div>
     </div>
   );
 }
 
 function Fold({ title, count, children }: { title: string; count?: number; children: React.ReactNode }) {
   return (
-    <details className="group rounded-lg border border-stone-200 bg-white">
+    <details className="group rounded-lg border border-[var(--rule)] bg-[var(--card)]">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-medium">
         <span>
           {title}
-          {count !== undefined && <span className="ml-2 text-sm font-normal text-stone-400">{count}</span>}
+          {count !== undefined && <span className="ml-2 text-sm font-normal text-[var(--muted)]">{count}</span>}
         </span>
-        <span className="text-stone-400 transition group-open:rotate-90">›</span>
+        <span className="text-[var(--muted)] transition group-open:rotate-90">›</span>
       </summary>
-      <div className="border-t border-stone-100 px-4 py-3 text-sm">{children}</div>
+      <div className="border-t border-[var(--rule)] px-4 py-3 text-sm">{children}</div>
     </details>
   );
 }
@@ -225,35 +239,35 @@ function StageView({ n, title, who, stage, claims }: { n: number; title: string;
     <section className="space-y-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold">
-          {n}. {title} <span className="text-sm font-normal text-stone-500">· {who}</span>
+          {n}. {title} <span className="text-sm font-normal text-[var(--muted)]">· {who}</span>
         </h2>
       </div>
       {stage.requirements.length > 0 && (
-        <p className="text-sm text-stone-600">
-          <span className="font-medium text-stone-800">You&apos;ll need:</span> {stage.requirements.join(" · ")}
+        <p className="text-sm text-[var(--muted)]">
+          <span className="font-medium text-[var(--ink)]">You&apos;ll need:</span> {stage.requirements.join(" · ")}
         </p>
       )}
-      <ol className="rounded-lg border border-stone-200 bg-white divide-y divide-stone-100">
+      <ol className="rounded-lg border border-[var(--rule)] bg-[var(--card)] divide-y divide-[var(--rule)]">
         {stage.steps.map((s, i) => (
           <li key={i}>
             <details className="group">
               <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-2.5">
-                <span className="w-5 shrink-0 text-sm text-stone-400">{i + 1}</span>
+                <span className="w-5 shrink-0 text-sm text-[var(--muted)]">{i + 1}</span>
                 <span className="flex-1">{s.title}</span>
-                <span className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium ${s.who === "agent" ? "bg-indigo-100 text-indigo-900" : "bg-stone-900 text-white"}`}>
+                <span className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] font-medium ${s.who === "agent" ? "bg-indigo-100 text-indigo-900" : "bg-[var(--ink)] text-white"}`}>
                   {s.who === "agent" ? "Agent can do" : "You"}
                 </span>
-                <span className="text-stone-400 transition group-open:rotate-90">›</span>
+                <span className="text-[var(--muted)] transition group-open:rotate-90">›</span>
               </summary>
-              <div className="px-4 pb-3 pl-12 text-sm text-stone-700">
+              <div className="px-4 pb-3 pl-12 text-sm text-[var(--ink)]">
                 <p className="whitespace-pre-line">{s.detail.replace(/\s*\((labels|label) from (LinkedIn's )?docs[^)]*\)\.?/i, "")}</p>
-                <p className="mt-1 text-xs text-stone-500">
+                <p className="mt-1 text-xs text-[var(--muted)]">
                   {s.claimIds.some((id) => claims.get(id)?.label === "tested")
                     ? "Walked by hand: labels match the live screens on the date shown."
                     : "Labels from documentation, not walked: the live screen may differ."}
                 </p>
                 {s.link && s.link !== stage.steps[i - 1]?.link && (
-                  <a href={s.link} target="_blank" rel="noreferrer" className="mt-1 inline-block text-sky-800 underline break-all">
+                  <a href={s.link} target="_blank" rel="noreferrer" className="mt-1 inline-block text-[var(--go)] underline break-all">
                     {s.link}
                   </a>
                 )}
@@ -316,13 +330,13 @@ function Refs({ ids, claims, open: showAll = false }: { ids: string[]; claims: M
 
 function ClaimDetail({ c }: { c: Claim }) {
   return (
-    <div className="rounded-md border border-stone-200 bg-stone-50 p-2.5 text-xs space-y-1">
+    <div className="rounded-md border border-[var(--rule)] bg-[var(--paper)] p-2.5 text-xs space-y-1">
       <div className="flex items-start gap-2">
         <LabelPill l={c.label} />
         <span>{c.text}</span>
       </div>
-      {c.quote && c.label !== "uncertain" && <blockquote className="border-l-2 border-stone-300 pl-2 italic text-stone-600">&ldquo;{c.quote}&rdquo;</blockquote>}
-      {c.note && <div className="text-stone-500">{c.note}</div>}
+      {c.quote && c.label !== "uncertain" && <blockquote className="border-l-2 border-[var(--rule)] pl-2 italic text-[var(--muted)]">&ldquo;{c.quote}&rdquo;</blockquote>}
+      {c.note && <div className="text-[var(--muted)]">{c.note}</div>}
     </div>
   );
 }
@@ -330,15 +344,15 @@ function ClaimDetail({ c }: { c: Claim }) {
 function ClaimRow({ c, rec }: { c: Claim; rec: GuideRecord }) {
   const src = rec.sources.find((s) => s.id === c.sourceId);
   return (
-    <li className="rounded-md border border-stone-200 p-2.5">
+    <li className="rounded-md border border-[var(--rule)] p-2.5">
       <div className="flex items-start gap-2">
         <LabelPill l={c.label} />
         <span>{c.text}</span>
       </div>
-      {c.quote && c.label !== "uncertain" && <blockquote className="mt-1 border-l-2 border-stone-300 pl-2 text-xs italic text-stone-600">&ldquo;{c.quote}&rdquo;</blockquote>}
-      {c.note && <div className="mt-1 text-xs text-stone-500">{c.note}</div>}
+      {c.quote && c.label !== "uncertain" && <blockquote className="mt-1 border-l-2 border-[var(--rule)] pl-2 text-xs italic text-[var(--muted)]">&ldquo;{c.quote}&rdquo;</blockquote>}
+      {c.note && <div className="mt-1 text-xs text-[var(--muted)]">{c.note}</div>}
       {src && (
-        <a href={src.url} target="_blank" rel="noreferrer" className="mt-1 block text-xs text-sky-800 underline break-all">
+        <a href={src.url} target="_blank" rel="noreferrer" className="mt-1 block text-xs text-[var(--go)] underline break-all">
           {src.title || src.url}
         </a>
       )}

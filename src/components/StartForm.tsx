@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function StartForm({ initial = "", regenerate = false, label = "Generate guide" }: { initial?: string; regenerate?: boolean; label?: string }) {
+export function StartForm({ initial = "", regenerate = false, label = "Write the guide" }: { initial?: string; regenerate?: boolean; label?: string }) {
   const router = useRouter();
   const [input, setInput] = useState(initial);
   const [busy, setBusy] = useState(false);
@@ -26,7 +26,7 @@ export function StartForm({ initial = "", regenerate = false, label = "Generate 
   if (regenerate) {
     return (
       <form onSubmit={submit} className="inline">
-        <button disabled={busy} className="text-sm underline text-stone-600 hover:text-stone-900 disabled:opacity-50">
+        <button disabled={busy} className="text-sm underline text-[var(--muted)] hover:text-[var(--ink)] disabled:opacity-50">
           {busy ? "Starting…" : label}
         </button>
         {error && <span className="ml-2 text-sm text-red-700">{error}</span>}
@@ -41,9 +41,9 @@ export function StartForm({ initial = "", regenerate = false, label = "Generate 
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Any app name or website, e.g. Calendly, zoom.us, Pipedrive"
-          className="flex-1 rounded-md border border-stone-300 bg-white px-3 py-2.5 outline-none focus:border-stone-900"
+          className="flex-1 rounded-md border border-[var(--rule)] bg-[var(--card)] px-3 py-2.5 outline-none focus:border-[var(--ink)]"
         />
-        <button disabled={busy || input.trim().length < 2} className="rounded-md bg-stone-900 px-4 py-2.5 text-white disabled:opacity-40">
+        <button disabled={busy || input.trim().length < 2} className="rounded-md bg-[var(--ink)] px-4 py-2.5 text-white disabled:opacity-40">
           {busy ? "Starting…" : label}
         </button>
       </div>

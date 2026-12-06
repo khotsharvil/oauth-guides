@@ -1,58 +1,41 @@
-import Link from "next/link";
-import { DifficultyPill } from "@/components/badges";
+import { LibraryBoard, type BoardRow } from "@/components/LibraryBoard";
 import { StartForm } from "@/components/StartForm";
 import { listLibrary, listRuns } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const [library, runs] = await Promise.all([listLibrary(), listRuns(12)]);
-  const recent = runs.filter((r) => r.status === "done" && r.guide);
+  const [library, runs] = await Promise.all([listLibrary(), listRuns(80)]);
+
+  // Hand-checked guides first claim their app; agent-written guides fill in the rest (one per app).
+  const rows: BoardRow[] = [];
+  const seen = new Set<string>();
+  for (const r of [...library, ...runs]) {
+    if (r.status !== "done" || !r.guide) continue;
+    const key = r.guide.app.name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    rows.push({ slug: r.slug, name: r.guide.app.name, guide: r.guide, handChecked: r.origin === "library" });
+  }
+  const order = { easy: 0, medium: 1, hard: 2, gated: 3 } as const;
+  rows.sort((a, b) => order[a.guide.verdict.difficulty] - order[b.guide.verdict.difficulty] || a.name.localeCompare(b.name));
 
   return (
-    <div className="space-y-10">
-      <section className="space-y-3">
-        <h1 className="text-3xl font-semibold tracking-tight">How hard is it to get an OAuth app approved?</h1>
-        <p className="text-stone-600 max-w-2xl">
-          Before your agent can act in a user&apos;s Gmail, Slack or LinkedIn, you need an OAuth app the provider approves. Some take five minutes;
-          some take weeks and a security audit; some may never be approved. Each guide starts with the verdict, splits <i>getting it working</i> from{" "}
-          <i>going live</i>, and shows its evidence for every claim.
+    <div className="space-y-16">
+      <section className="max-w-3xl">
+        <h1 className="text-[2.5rem] font-semibold leading-[1.1] tracking-[-0.02em] sm:text-[2.75rem]">How long until your agent can act in someone&apos;s account?</h1>
+        <p className="mt-4 max-w-[62ch] text-[1.0625rem] text-[var(--muted)]">
+          Some OAuth apps work in five minutes. Some need weeks of review and a paid security audit. Some may never be approved. Type any app and an agent reads its developer docs,
+          writes the setup guide, and checks every quote against the page it came from. About a minute.
         </p>
-        <StartForm />
-        <p className="text-xs text-stone-500">An agent searches the provider&apos;s docs and forums, writes the guide, then code checks every quote against the page it came from. About a minute.</p>
-      </section>
-
-      <section>
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500 mb-3">Library · checked by hand</h2>
-        {library.length === 0 && <p className="text-sm text-stone-500">No library guides yet.</p>}
-        <div className="grid gap-3 sm:grid-cols-2">
-          {library.map((r) => (
-            <Link key={r.slug} href={`/guide/${r.slug}`} className="rounded-lg border border-stone-200 bg-white p-4 hover:border-stone-400">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-medium">{r.guide?.app.name}</span>
-                {r.guide && <DifficultyPill d={r.guide.verdict.difficulty} />}
-              </div>
-              <p className="mt-1 text-sm text-stone-600">{r.guide?.verdict.oneLiner}</p>
-            </Link>
-          ))}
+        <div className="mt-6">
+          <StartForm />
         </div>
       </section>
 
-      {recent.length > 0 && (
-        <section>
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-stone-500 mb-3">Recently generated live</h2>
-          <ul className="divide-y divide-stone-200 rounded-lg border border-stone-200 bg-white">
-            {recent.map((r) => (
-              <li key={r.slug}>
-                <Link href={`/guide/${r.slug}`} className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-stone-50">
-                  <span>{r.guide!.app.name}</span>
-                  <DifficultyPill d={r.guide!.verdict.difficulty} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <section>
+        <LibraryBoard rows={rows} />
+      </section>
     </div>
   );
 }

@@ -1,24 +1,29 @@
 import type { Guide, Label } from "@/lib/schema";
 
-const DIFF: Record<Guide["verdict"]["difficulty"], { text: string; cls: string }> = {
-  easy: { text: "Easy · minutes", cls: "bg-emerald-50 text-emerald-800 border-emerald-200" },
-  medium: { text: "Medium · days", cls: "bg-amber-50 text-amber-800 border-amber-200" },
-  hard: { text: "Hard · weeks", cls: "bg-orange-50 text-orange-800 border-orange-200" },
-  gated: { text: "Gated · may be refused", cls: "bg-red-50 text-red-800 border-red-200" },
+const DIFF: Record<Guide["verdict"]["difficulty"], { text: string; color: string }> = {
+  easy: { text: "Easy", color: "var(--go)" },
+  medium: { text: "Medium", color: "var(--wait)" },
+  hard: { text: "Hard", color: "#c2410c" },
+  gated: { text: "Gated", color: "var(--stop)" },
 };
 
 export function DifficultyPill({ d }: { d: Guide["verdict"]["difficulty"] }) {
   const x = DIFF[d];
-  return <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium ${x.cls}`}>{x.text}</span>;
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-sm font-medium" style={{ color: x.color, borderColor: x.color }}>
+      <span className="size-1.5 rounded-full" style={{ background: x.color }} />
+      {x.text}
+    </span>
+  );
 }
 
 export const LABEL: Record<Label, { text: string; cls: string }> = {
-  tested: { text: "Tested", cls: "bg-emerald-100 text-emerald-900" },
-  sourced: { text: "Sourced", cls: "bg-sky-100 text-sky-900" },
-  community: { text: "Community", cls: "bg-violet-100 text-violet-900" },
-  uncertain: { text: "Uncertain", cls: "bg-stone-200 text-stone-700" },
+  tested: { text: "Tested", cls: "bg-[#dff1ea] text-[#0b5c4a]" },
+  sourced: { text: "Sourced", cls: "bg-[#e3ecf5] text-[#1e4a75]" },
+  community: { text: "Community", cls: "bg-[#efe8f6] text-[#55307a]" },
+  uncertain: { text: "Uncertain", cls: "bg-[#ececea] text-[#4a4f55]" },
 };
 
 export function LabelPill({ l }: { l: Label }) {
-  return <span className={`rounded px-1.5 py-0.5 text-[11px] font-medium ${LABEL[l].cls}`}>{LABEL[l].text}</span>;
+  return <span className={`rounded px-1.5 py-0.5 text-xs font-medium ${LABEL[l].cls}`}>{LABEL[l].text}</span>;
 }

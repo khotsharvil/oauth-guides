@@ -1,29 +1,36 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Instrument_Sans, JetBrains_Mono } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const instrument = Instrument_Sans({ variable: "--font-instrument", subsets: ["latin"] });
+const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "OAuth Setup Guides",
-  description: "How hard is it to get an OAuth app approved? Honest, sourced setup guides for any app, generated live by an agent.",
+  description: "How long until your agent can act in someone's account? Sourced OAuth setup guides for any app, written live by an agent that shows its evidence.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
-        <header className="border-b border-stone-200 bg-white">
-          <div className="mx-auto max-w-4xl px-4 py-3 flex items-center justify-between">
-            <Link href="/" className="font-semibold tracking-tight">OAuth Setup Guides</Link>
-            <span className="text-xs text-stone-500">for developers building agents on Composio</span>
+    <html lang="en" className={`${instrument.variable} ${jetbrains.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col">
+        <header className="border-b border-[var(--rule)]">
+          <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
+            <Link href="/" className="font-semibold tracking-tight">
+              OAuth Setup Guides
+            </Link>
+            <a href="https://github.com/khotsharvil/oauth-guides" className="text-sm text-[var(--muted)] hover:text-[var(--ink)]">
+              Source and README
+            </a>
           </div>
         </header>
-        <main className="mx-auto w-full max-w-4xl px-4 py-8 flex-1">{children}</main>
-        <footer className="mx-auto max-w-4xl px-4 py-6 text-xs text-stone-500">
-          Every claim is labelled: <b>Tested</b> (a human walked it) · <b>Sourced</b> (quote checked by code against the page) · <b>Community</b> (forums, not official) · <b>Uncertain</b>.
+        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10 sm:px-6">{children}</main>
+        <footer className="mx-auto w-full max-w-5xl px-4 pb-10 text-sm text-[var(--muted)] sm:px-6">
+          <p className="max-w-[72ch]">
+            Every claim carries a label. Tested: a person did it. Sourced: code found the quoted words on the cited page. Community: forums and blogs. Uncertain: no checkable
+            evidence, shown rather than hidden.
+          </p>
         </footer>
       </body>
     </html>
