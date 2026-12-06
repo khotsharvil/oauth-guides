@@ -45,8 +45,8 @@
     },
     "verdict": {
       "difficulty": "easy",
-      "oneLiner": "About 3 minutes to a working OAuth app, with no review, and any GitHub user can authorize it right away. The catch is on your users' side: organizations usually require an owner to approve your app before it can see company repos.",
-      "topBlocker": "Organization OAuth app access restrictions (on by default for new orgs): your user's org owner must approve the app before it can reach org repositories.",
+      "oneLiner": "3 minutes, no review, works for any GitHub user. Company orgs must approve your app first.",
+      "topBlocker": "Org owners must approve your app before it sees company repos.",
       "claimIds": [
         "t1",
         "s1",
@@ -86,7 +86,7 @@
       }
     ],
     "testStage": {
-      "yourWork": "about 3 minutes",
+      "yourWork": "3 minutes",
       "waiting": "none",
       "steps": [
         {
@@ -134,8 +134,8 @@
       ]
     },
     "goLive": {
-      "yourWork": "none: the same app works for every GitHub user",
-      "waiting": "none from GitHub; organization owner approval on your users' side",
+      "yourWork": "nothing extra",
+      "waiting": "none (org approval on the user's side)",
       "steps": [
         {
           "title": "Nothing to submit",

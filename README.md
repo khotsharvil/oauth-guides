@@ -1,36 +1,103 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OAuth Setup Guides
 
-## Getting Started
+**Live:** https://web-production-14e7b322.up.railway.app · **Built for:** Composio APM (Integrations) take-home · **By:** Sharvil Khot
 
-First, run the development server:
+Before an agent can act in someone's Gmail, Slack or LinkedIn, its developer needs an OAuth app the provider will approve. Some take five minutes. Some take weeks and a paid security audit. Some may never be approved. This tool tells you which, up front, for any app:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **A library** of guides checked by hand: GitHub, Slack, Gmail, WhatsApp, LinkedIn (one per difficulty pattern).
+- **A live agent:** type any app name or URL and it researches, writes and fact-checks a shareable guide in about a minute.
+
+Every guide leads with the **verdict** (difficulty, your work vs. waiting on the provider, top blocker), splits **Get it working** from **Go live**, tags every step **Agent can do** or **You take over**, and labels every claim:
+
+| Label | Meaning |
+|---|---|
+| **Tested** | A human did it (we walked Slack and GitHub by hand; WhatsApp from the author's own build) |
+| **Sourced** | Backed by an exact quote that **code** found on the page it cites |
+| **Community** | Forums, Reddit, blogs: real-world signal, not the provider's word |
+| **Uncertain** | No checkable evidence, shown openly rather than hidden |
+
+## The developer's problem
+
+Three kinds of pain, from our own experience and the walks:
+
+1. **No answer up front.** Docs are scattered, so you can't tell at the start whether this is a 5-minute job or a 6-week one. Difficulty depends on *what your agent does* more than on the provider: "send email" and "read email" are different universes at Google.
+2. **Surprise requirements** discovered halfway: privacy policy, demo video, a company page, business verification, a paid security assessment, a number that must not be on WhatsApp.
+3. **The test → production cliff.** Getting it working is easy; going live is where people get stuck. Even then, "the provider approved it" isn't "it works": redirect mismatches and landing on the wrong page after Allow are the usual round-trip failures.
+
+And instructions go stale. During the GitHub walk, the live form said **"Redirect URIs"** while both GitHub's docs and Composio's GitHub docs still said "Authorization callback URL". The Slack "Create new app" dialog has three routes that most tutorials (and LLM memory) don't know about. That's why the library click-paths come from walking the real screens.
+
+## How the live agent works
+
+```
+"Calendly" or a URL
+  1 IDENTIFY     search (Tavily) → model picks the product, its official doc domains, auth type
+                 typos and ambiguous names are resolved and said out loud on the guide
+  2 RESEARCH     in parallel: 3 searches (policy, distribution, community) → extract up to 6 official
+                 pages + 3 community threads + Composio's own page for that toolkit
+  3 PROBE        plain HTTP fetch of the developer portal: login wall? mentions partner program,
+                 app review, business verification, security assessment, paid plan?
+  4 WRITE        model fills a fixed Zod schema; every claim must carry source id + verbatim quote
+  5 VERIFY       code, not a model: is the quote on that page? was the page fetched? is every
+                 number in the claim also in the quote? Failures → Uncertain, shown on the guide
+  6 PUBLISH      saved to Postgres → /guide/<slug>, shareable while it's still running
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Typical run: **~1 minute, 15-25 claims, 85-100% of quotes confirmed** (see rehearsal below).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Key decisions
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Verdict first, test vs. go-live split.** What a developer needs to decide in 30 seconds, then the detail.
+- **Code verifies evidence.** A model can claim a quote exists; only a string check proves it. This catches misquotes but *not* true quotes from the wrong source, which is why source selection got most of the fixes (see the verification log).
+- **No browser agent in the live path.** Browserbase was planned and dropped: for an unknown app there's no account, sign-ups hit CAPTCHAs and SMS checks, and a 2-minute fragile step is the wrong thing to put in front of a reviewer. A cheap HTTP probe catches the gates instead, and human walks give the library its click-paths. Logged-in browser walks belong in an offline batch job (below).
+- **Composio-aware.** The agent reads Composio's per-toolkit page (managed OAuth available? exact redirect URI?) and says when you don't need your own OAuth app at all.
+- **Free to run, on purpose.** Two free model providers (Mistral first when configured, then a chain of Gemini Flash models) plus Tavily's free search. Free tiers are small (Gemini 3.5 Flash allows 20 requests/day), so the code walks a model chain, retries busy models once, and shows an honest "models are rate-limited" message instead of a broken page. The guide shows which model wrote it.
+- **Runs on a server, not a serverless function.** Railway (Next.js + Postgres): a run keeps going if the tab closes; the page polls progress. Library guides are committed JSON, so they work even if the database or models are down.
 
-## Learn More
+## Verification log (sample QA)
 
-To learn more about Next.js, take a look at the following resources:
+Full log: [`walks/verification-log.md`](walks/verification-log.md). Walk notes: [`walks/slack`](walks/slack/walk-log.md), [`walks/github`](walks/github/walk-log.md). Agent drafts are kept in [`data/library/drafts`](data/library/drafts) next to the corrected guides, and the corrections are scripted in `scripts/curate-*.mts`, so every change is reviewable.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+What hand-checking 5 apps found:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| App | Agent's draft | After checking | Biggest correction |
+|---|---|---|---|
+| GitHub | Easy | Easy | 9 claims cited **another AI-generated guide site**: circular, downgraded; agent now skips demo-hosting domains |
+| Slack | **Hard** | **Medium** | Unlisted public distribution is instant with no review (walked); only a Marketplace listing is reviewed, though Slack expects commercial apps to list |
+| Gmail | Hard | Hard | Split by scope (send = sensitive, read = restricted + annual assessment); added 100-test-user cap and 7-day token expiry in Testing |
+| WhatsApp | Hard | **Medium** | Read 0 official pages (Meta moved its docs); testing takes minutes on Meta's test number; the real-number switch is the hard part |
+| LinkedIn | Gated | Gated | A blog said *every* API needs partner approval; LinkedIn's docs list self-serve Open Permissions (sign-in, posting) |
 
-## Deploy on Vercel
+**Pattern:** the agent's failures are mostly **source selection**, not writing: moved docs, user content on official domains, AI-generated pages, a blog overruling the provider. Each became an agent fix or a prompt rule.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Rehearsal
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+<!-- REHEARSAL -->
+
+## Limitations
+
+- **Live guides are sourced, never tested.** Only the library has hand-walked click-paths; live step labels come from docs and say so.
+- **Free tiers.** If several people run new guides on the same day, the best model's quota runs out and weaker fallbacks misquote more (the verifier marks those Uncertain). A paid key removes this; the code doesn't change.
+- **The verifier checks quotes, not truth.** A correct quote from a wrong or outdated page still passes.
+- **Community timelines are anecdotal** and labelled that way.
+- **Gmail, WhatsApp and LinkedIn library guides were sourced, not walked** (no verified Google Cloud, Meta business or LinkedIn company setup was available).
+- Not built: auto-creating OAuth apps, drafting privacy policies or review videos, developer feedback ("this step was wrong"), MCP/JSON export for coding agents.
+
+## Scaling this to 100+ apps (how I'd run it at Composio)
+
+1. **Batch-generate** guides for the whole toolkit list nightly with the same agent; cache, and regenerate when a source page changes.
+2. **Human QA on a sample:** every new app gets one hand check; then 10% weekly. Track the QA error rate by failure type (the log above is the first sample).
+3. **Offline browser walks** with dedicated test accounts (Browserbase/Stagehand), not in the live path: they turn "Sourced" click-paths into "Tested" ones and catch label drift like GitHub's "Redirect URIs".
+4. **Metrics:** apps covered, % of claims Sourced or Tested, verifier downgrade rate, QA error rate, guide age, and real approval times reported by developers.
+5. **Feed findings back to docs:** the walks already found Composio's GitHub page using an outdated field name.
+
+## Run it locally
+
+```bash
+git clone https://github.com/khotsharvil/oauth-guides && cd oauth-guides
+npm install
+cp .env.example .env.local   # add GEMINI_API_KEY (aistudio.google.com) and TAVILY_API_KEY (tavily.com); MISTRAL_API_KEY optional
+npm run dev                  # http://localhost:3000; without DATABASE_URL runs are saved to .data/
+npx tsx --env-file=.env.local scripts/run.mts "Calendly"   # run the agent from the terminal
+```
+
+No credentials are in this repo; keys live only in the server's environment variables.

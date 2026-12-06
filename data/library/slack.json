@@ -45,8 +45,8 @@
     },
     "verdict": {
       "difficulty": "medium",
-      "oneLiner": "Working in your own workspace and installable by any other workspace within about 10 minutes, with no review. A commercial agent product will likely need a Slack Marketplace listing, which is reviewed (up to 10 weeks for a new app).",
-      "topBlocker": "Workspaces that only allow Marketplace-listed apps, plus Slack's expectation that commercial apps are listed. Pilots and design partners work fine without it.",
+      "oneLiner": "10 minutes and no review, even for other workspaces. Commercial apps are expected to get a reviewed Marketplace listing.",
+      "topBlocker": "Some workspaces only allow Marketplace-listed apps.",
       "claimIds": [
         "t1",
         "t3",
@@ -86,7 +86,7 @@
       }
     ],
     "testStage": {
-      "yourWork": "about 10 minutes",
+      "yourWork": "10 minutes",
       "waiting": "none",
       "steps": [
         {
@@ -145,8 +145,8 @@
       ]
     },
     "goLive": {
-      "yourWork": "about 2 minutes unlisted; hours to days of prep for a Marketplace listing",
-      "waiting": "none unlisted; Marketplace review up to 10 weeks for a new app",
+      "yourWork": "2 minutes unlisted",
+      "waiting": "none unlisted; Marketplace up to 10 weeks",
       "steps": [
         {
           "title": "Activate public distribution (unlisted)",

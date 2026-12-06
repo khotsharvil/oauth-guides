@@ -45,8 +45,8 @@
     },
     "verdict": {
       "difficulty": "hard",
-      "oneLiner": "Minutes to test with up to 100 hand-added users. Going public depends on what your agent does: sending only (gmail.send) is a sensitive scope and needs Google's review; reading mail is restricted and needs a paid third-party security assessment every year, often weeks.",
-      "topBlocker": "Restricted scopes (gmail.readonly, full mail access): verification plus an annual security assessment. Ask for gmail.send alone if your agent only sends.",
+      "oneLiner": "Testing is quick. Going public depends on scope: sending needs Google's review; reading mail needs a yearly paid security audit.",
+      "topBlocker": "Reading email = restricted scope + annual security assessment.",
       "claimIds": [
         "s1",
         "s4",
@@ -180,8 +180,8 @@
       ]
     },
     "goLive": {
-      "yourWork": "a few hours of paperwork (privacy policy, scope justifications, demo video)",
-      "waiting": "2-3 business days for branding; sensitive-scope review on top; restricted scopes often several weeks including the security assessment",
+      "yourWork": "a few hours of paperwork",
+      "waiting": "days (send) to weeks (read)",
       "steps": [
         {
           "title": "Publish branding",

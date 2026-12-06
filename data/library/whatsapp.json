@@ -50,8 +50,8 @@
     },
     "verdict": {
       "difficulty": "medium",
-      "oneLiner": "Minutes to send test messages from Meta's auto-created test number. Going live means adding your own number (not active on WhatsApp), verifying it by SMS, getting a display name approved, and usually verifying your business. Expect the dashboard, not the API, to be what slows you down.",
-      "topBlocker": "Getting off the test number: a number that's free of WhatsApp, display-name approval, and business verification to lift the two-number cap and messaging limits.",
+      "oneLiner": "Test messages in minutes on Meta's test number. Going live means your own number, a display name and business verification.",
+      "topBlocker": "Switching from the test number to a real one.",
       "claimIds": [
         "s1",
         "t1",
@@ -129,8 +129,8 @@
       ]
     },
     "goLive": {
-      "yourWork": "1-2 hours of setup, plus document gathering for business verification",
-      "waiting": "minutes to verify the number by SMS; display-name review and business verification can take days (community reports 10-20 days for verification)",
+      "yourWork": "1-2 hours + documents",
+      "waiting": "days for verification",
       "steps": [
         {
           "title": "Free up a real number",

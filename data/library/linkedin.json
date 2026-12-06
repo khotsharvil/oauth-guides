@@ -45,8 +45,8 @@
     },
     "verdict": {
       "difficulty": "gated",
-      "oneLiner": "Sign-in and posting as the user are self-serve and work within minutes. Anything more (company pages, richer profile data, messaging, ads, analytics) is a partner program you apply for, and approval isn't guaranteed.",
-      "topBlocker": "Partner programs: you apply and wait (community reports say weeks to months), with no guarantee. Check whether Open Permissions cover your agent before building.",
+      "oneLiner": "Sign-in and posting are self-serve. Anything more is a partner program that may never approve you.",
+      "topBlocker": "Partner-only permissions; approval isn't guaranteed.",
       "claimIds": [
         "s1",
         "s2",
@@ -154,8 +154,8 @@
       ]
     },
     "goLive": {
-      "yourWork": "none for Open Permissions; an application form for partner programs",
-      "waiting": "none for Open Permissions; partner review weeks to months, may be refused (community reports)",
+      "yourWork": "none for sign-in/posting",
+      "waiting": "weeks to months for partner access",
       "steps": [
         {
           "title": "Ship with Open Permissions",
