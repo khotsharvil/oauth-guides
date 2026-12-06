@@ -48,6 +48,7 @@ Typical run: **~1 minute, 15-25 claims, 85-100% of quotes confirmed** (see rehea
 
 - **Verdict first, test vs. go-live split.** What a developer needs to decide in 30 seconds, then the detail.
 - **Code verifies evidence.** A model can claim a quote exists; only a string check proves it. This catches misquotes but *not* true quotes from the wrong source, which is why source selection got most of the fixes (see the verification log).
+- **Honest about labels.** Docs lag dashboards (GitHub's own docs and Composio's still say "Authorization callback URL"; the live form says "Redirect URIs"). An agent that reads docs can't see logged-in screens, so every step says whether its labels were **walked** or come **from docs**, and when sources name the same field differently the guide shows a **"check your screen"** warning (each name verified by code on a fetched page).
 - **No browser agent in the live path.** Browserbase was planned and dropped: for an unknown app there's no account, sign-ups hit CAPTCHAs and SMS checks, and a 2-minute fragile step is the wrong thing to put in front of a reviewer. A cheap HTTP probe catches the gates instead, and human walks give the library its click-paths. Logged-in browser walks belong in an offline batch job (below).
 - **Composio-aware.** The agent reads Composio's per-toolkit page (managed OAuth available? exact redirect URI?) and says when you don't need your own OAuth app at all.
 - **Free to run, on purpose.** Two free model providers (Mistral first when configured, then a chain of Gemini Flash models) plus Tavily's free search. Free tiers are small (Gemini 3.5 Flash allows 20 requests/day), so the code walks a model chain, retries busy models once, and shows an honest "models are rate-limited" message instead of a broken page. The guide shows which model wrote it.
@@ -71,7 +72,31 @@ What hand-checking 5 apps found:
 
 ## Rehearsal
 
-<!-- REHEARSAL -->
+14 apps the agent had never seen, run from a clean start on 6 Dec 2026 (raw rows: [`walks/rehearsal.json`](walks/rehearsal.json)):
+
+| App | Verdict | Time | Official pages read | Quotes confirmed by code |
+|---|---|---|---|---|
+| Calendly | Easy | 60s | 4 | 20 / 21 |
+| OpenAI | Gated (mostly API keys; OAuth is a limited trial) | 56s | 6 | 18 / 18 |
+| "Hubspott" (typo → HubSpot, said on the guide) | Medium | 156s | 3 | 21 / 21 |
+| cal.com (bare URL) | Medium | 52s | 6 | 17 / 20 |
+| Pipedrive | Medium | 35s | 2 | 17 / 20 |
+| Zoom (on the deployed site) | Medium | 61s | 6 | 20 / 21 |
+| Notion | Easy | 115s | 6 | 18 / 19 |
+| Dropbox | Medium | 117s | 6 | 21 / 22 |
+| Spotify | Hard | 111s | 2 | 17 / 17 |
+| Discord | Medium | 108s | 6 | 15 / 17 |
+| Figma | Hard | 104s | 4 | 16 / 16 |
+| Asana | Easy | 60s | 6 | 11 / 15 |
+| Linear | Easy | 106s | 2 | 12 / 12 |
+| Zoho Books | Medium | 111s | 3 | 15 / 20 |
+
+- **14 / 14 produced a guide.** Typo, bare URL and an API-key-first provider were handled and said out loud.
+- **Median time 105s.** About 1 minute on the best free model (Gemini 3.5 Flash); about 2 minutes once its 20-a-day quota is spent and the chain falls back to Gemini 2.5 Flash.
+- **92% of quoted claims confirmed by code** (238 / 259). The other 21 were shown as Uncertain, not hidden.
+- **Cost:** $0 (free tiers). About 4 Tavily searches + 2 model calls per guide.
+- Six more apps (Xero, QuickBooks, Strava, Airtable, Salesforce, X) failed with network errors when the build machine's internet dropped; the agent now says "network error, try again" instead of a raw error.
+- The rehearsal measures speed and evidence, not correctness. Correctness was checked by hand on the 5 library apps (verification log above), where 3 of 5 drafts needed a material fix.
 
 ## Limitations
 

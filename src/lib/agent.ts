@@ -178,7 +178,13 @@ export async function runAgent(slug: string, input: string): Promise<void> {
     Object.assign(rec, { guide, verify: result, status: "done" });
   } catch (e) {
     rec.status = "failed";
-    rec.error = e instanceof QuotaError ? "The free AI models behind the live agent are overloaded or rate-limited right now (this demo runs on free tiers). Try again in a minute, or open a library guide." : (e as Error).message;
+    const msg = (e as Error).message;
+    rec.error =
+      e instanceof QuotaError
+        ? "The free AI models behind the live agent are overloaded or rate-limited right now (this demo runs on free tiers). Try again in a minute, or open a library guide."
+        : /fetch failed|ENOTFOUND|ECONNRESET|timed? ?out/i.test(msg)
+          ? "Couldn't reach the search or model service (network error). Try again in a minute."
+          : msg;
   }
   rec.stats = { ms: Date.now() - ctx.t0, searches: ctx.searches, pages: ctx.pages, modelCalls: ctx.modelCalls };
   await saveRun(rec);
